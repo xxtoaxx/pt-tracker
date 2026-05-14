@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>断薬トラッカー</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --surface3: #22222e;
+    --border: #2a2a3a;
+    --border-soft: #1f1f2c;
+    --text: #e0e0e8;
+    --text-dim: #8888a0;
+    --text-faint: #555566;
+    --accent: #00d4aa;
+    --accent2: #7c5cfc;
+    --red: #ff4d6a;
+    --orange: #ff9f43;
+    --yellow: #ffd93d;
+    --blue: #4dabf7;
+    --green: #51cf66;
+    --meth: #ff4d6a;
+    --coc: #ff9f43;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+    min-height: 100vh;
+    padding-bottom: 80px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 28px 16px 24px; }
+
+  /* HEADER */
+  .header { text-align: center; margin-bottom: 22px; }
+  .title { font-size: 13px; font-weight: 500; color: var(--text-dim); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 6px; }
+  .start-meta { font-size: 11px; color: var(--text-faint); line-height: 1.5; }
+
+  /* MAIN COUNTER */
+  .main-counter {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 32px 20px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .main-counter::before {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(0,212,170,0.07) 0%, transparent 50%);
+    animation: pulse 6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.1); opacity: 1; }
+  }
+  .main-counter-content { position: relative; z-index: 1; }
+  .main-label { font-size: 11px; color: var(--text-dim); letter-spacing: 0.2em; margin-bottom: 4px; }
+  .days {
+    font-size: 72px; font-weight: 900; line-height: 1;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 4px; font-variant-numeric: tabular-nums;
+  }
+  .days-label { font-size: 12px; color: var(--text-dim); font-weight: 500; letter-spacing: 0.15em; }
+  .time-detail { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .time-cell { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px; }
+  .time-num { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .time-unit { font-size: 9px; color: var(--text-dim); margin-top: 2px; letter-spacing: 0.1em; }
+
+  /* SUB COUNTERS */
+  .sub-counters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+  .sub-counter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 14px 12px;
+    border-top: 3px solid;
+  }
+  .sub-counter.meth { border-top-color: var(--meth); }
+  .sub-counter.coc { border-top-color: var(--coc); }
+  .sub-name { font-size: 11px; color: var(--text-dim); letter-spacing: 0.15em; margin-bottom: 4px; }
+  .sub-days { font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .sub-counter.meth .sub-days { color: var(--meth); }
+  .sub-counter.coc .sub-days { color: var(--coc); }
+  .sub-meta { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+  .sub-phase { font-size: 12px; font-weight: 600; margin-top: 6px; }
+
+  /* PHASE CARD */
+  .phase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border-left: 3px solid var(--accent);
+  }
+  .phase-card.meth { border-left-color: var(--meth); }
+  .phase-card.coc { border-left-color: var(--coc); }
+  .phase-tag { font-size: 10px; color: var(--text-dim); letter-spacing: 0.18em; margin-bottom: 4px; font-weight: 600; }
+  .phase-tag.meth { color: var(--meth); }
+  .phase-tag.coc { color: var(--coc); }
+  .phase-name { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+  .phase-day { font-size: 12px; color: var(--text-dim); margin-bottom: 12px; }
+  .phase-section { margin-top: 12px; }
+  .phase-section-title {
+    font-size: 11px; font-weight: 700; color: var(--text-dim);
+    letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .phase-section-title::before { content: ''; width: 3px; height: 10px; border-radius: 1px; background: currentColor; }
+  .phase-section-title.warn { color: var(--orange); }
+  .phase-section-title.danger { color: var(--red); }
+  .phase-section-title.act { color: var(--accent); }
+  .phase-section-title.psy { color: var(--accent2); }
+  .phase-list { list-style: none; padding: 0; }
+  .phase-list li { font-size: 13px; padding: 3px 0 3px 14px; position: relative; line-height: 1.6; }
+  .phase-list li::before { content: '·'; position: absolute; left: 4px; color: var(--text-dim); font-weight: 700; }
+  .phase-psy {
+    font-size: 13px; color: var(--text); font-style: italic;
+    border-left: 2px solid var(--accent2); padding: 2px 0 2px 12px; line-height: 1.7;
+  }
+  .danger-note {
+    background: rgba(255,77,106,0.08);
+    border: 1px solid rgba(255,77,106,0.25);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--red);
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+  .danger-note strong { font-weight: 700; }
+
+  /* SECTION */
+  .section { margin-top: 24px; }
+  .section-title { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: var(--text-dim); text-transform: uppercase; margin-bottom: 10px; padding-left: 4px; }
+
+  /* SUBSTANCE TABS (in guide) */
+  .sub-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .sub-tab {
+    flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; font-size: 13px; cursor: pointer; color: var(--text-dim); font-family: inherit; font-weight: 600;
+  }
+  .sub-tab.active.meth { border-color: var(--meth); color: var(--meth); background: rgba(255,77,106,0.06); }
+  .sub-tab.active.coc { border-color: var(--coc); color: var(--coc); background: rgba(255,159,67,0.06); }
+  .sub-content { display: none; }
+  .sub-content.active { display: block; }
+
+  /* CHECK-IN */
+  .checkin { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-label { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .field-value { font-size: 14px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .scale { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+  .scale-btn {
+    background: var(--surface2); border: 1px solid var(--border-soft); border-radius: 6px;
+    padding: 8px 0; font-size: 12px; cursor: pointer; color: var(--text-dim);
+    font-variant-numeric: tabular-nums; transition: all 0.12s; font-family: inherit;
+  }
+  .scale-btn:hover { border-color: var(--text-dim); color: var(--text); }
+  .scale-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; }
+  .scale-btn.active.warn { background: var(--orange); border-color: var(--orange); color: var(--bg); }
+
+  .input-row { display: flex; gap: 8px; }
+  .input-row .field { flex: 1; }
+  .text-input, .num-input, .textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); padding: 10px 12px; font-family: inherit; font-size: 14px; line-height: 1.5;
+  }
+  .num-input { font-variant-numeric: tabular-nums; }
+  .textarea { resize: vertical; min-height: 64px; }
+  .text-input:focus, .num-input:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    background: var(--surface2); border: 1px solid var(--border-soft); border-radius: 999px;
+    padding: 6px 12px; font-size: 12px; cursor: pointer; color: var(--text-dim);
+    transition: all 0.12s; font-family: inherit;
+  }
+  .chip:hover { border-color: var(--text-dim); color: var(--text); }
+  .chip.active { background: rgba(0,212,170,0.15); color: var(--accent); border-color: var(--accent); }
+  .chip.warn.active { background: rgba(255,159,67,0.15); color: var(--orange); border-color: var(--orange); }
+
+  .save-btn {
+    background: var(--accent); color: var(--bg); border: none; border-radius: 10px;
+    padding: 12px 18px; font-weight: 700; font-size: 14px; cursor: pointer;
+    width: 100%; transition: opacity 0.15s; font-family: inherit; margin-top: 6px;
+  }
+  .save-btn:hover { opacity: 0.85; }
+  .save-btn.secondary { background: var(--surface3); color: var(--text); }
+  .save-btn.danger { background: var(--red); color: #fff; }
+
+  /* CRAVING */
+  .craving-box {
+    background: linear-gradient(135deg, rgba(255,77,106,0.08) 0%, var(--surface) 100%);
+    border: 1px solid rgba(255,77,106,0.25);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .craving-title { font-size: 14px; font-weight: 700; color: var(--red); margin-bottom: 4px; }
+  .craving-sub { font-size: 12px; color: var(--text-dim); margin-bottom: 14px; line-height: 1.6; }
+
+  .substance-select {
+    display: flex; gap: 6px; margin-bottom: 12px;
+  }
+  .substance-select .chip { flex: 1; text-align: center; }
+  .substance-select .chip.active.meth { background: rgba(255,77,106,0.15); color: var(--meth); border-color: var(--meth); }
+  .substance-select .chip.active.coc { background: rgba(255,159,67,0.15); color: var(--coc); border-color: var(--coc); }
+  .substance-select .chip.active.both { background: rgba(124,92,252,0.15); color: var(--accent2); border-color: var(--accent2); }
+
+  /* TIMELINE */
+  .timeline { display: flex; flex-direction: column; gap: 8px; }
+  .phase-row { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .phase-row.current.meth { border-color: var(--meth); background: linear-gradient(90deg, rgba(255,77,106,0.06) 0%, var(--surface) 100%); }
+  .phase-row.current.coc { border-color: var(--coc); background: linear-gradient(90deg, rgba(255,159,67,0.06) 0%, var(--surface) 100%); }
+  .phase-row.passed { opacity: 0.5; }
+  .phase-row-head { display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 10px; }
+  .phase-row-name { font-size: 14px; font-weight: 600; }
+  .phase-row.current.meth .phase-row-name { color: var(--meth); }
+  .phase-row.current.coc .phase-row-name { color: var(--coc); }
+  .phase-row-range { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .phase-row-body { display: none; padding-top: 10px; border-top: 1px solid var(--border-soft); margin-top: 10px; }
+  .phase-row.expanded .phase-row-body { display: block; }
+  .phase-row-body .phase-section { margin-top: 10px; }
+  .phase-row-body .phase-section:first-child { margin-top: 0; }
+
+  /* MILESTONES */
+  .progress-bar { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%); transition: width 0.6s ease; }
+  .progress-info { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); margin-top: 8px; }
+
+  .milestones { display: grid; gap: 6px; margin-top: 12px; }
+  .milestone {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px;
+  }
+  .milestone.achieved { border-color: var(--accent); background: linear-gradient(90deg, rgba(0,212,170,0.06) 0%, var(--surface) 100%); }
+  .milestone-left { display: flex; align-items: center; gap: 10px; }
+  .milestone-icon {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--surface2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--text-dim);
+  }
+  .milestone.achieved .milestone-icon { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .milestone-days { color: var(--text-dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .milestone.achieved .milestone-days { color: var(--accent); font-weight: 600; }
+  .milestone-progress { display: flex; gap: 4px; font-size: 10px; }
+  .milestone-progress .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); }
+  .milestone-progress .dot.meth.on { background: var(--meth); border-color: var(--meth); }
+  .milestone-progress .dot.coc.on { background: var(--coc); border-color: var(--coc); }
+
+  /* HISTORY */
+  .stat-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .stat-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat-num.mood { color: var(--accent); }
+  .stat-num.crave { color: var(--orange); }
+  .stat-num.anx { color: var(--blue); }
+  .stat-label { font-size: 10px; color: var(--text-dim); margin-top: 2px; letter-spacing: 0.1em; }
+
+  .chart { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .chart-title { font-size: 12px; color: var(--text-dim); margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 3px; height: 64px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar { width: 100%; background: var(--surface2); border-radius: 3px 3px 0 0; min-height: 2px; transition: height 0.4s; }
+  .bar.mood { background: linear-gradient(180deg, var(--accent) 0%, rgba(0,212,170,0.4) 100%); }
+  .bar.crave { background: linear-gradient(180deg, var(--orange) 0%, rgba(255,159,67,0.4) 100%); }
+  .bar.anx { background: linear-gradient(180deg, var(--blue) 0%, rgba(77,171,247,0.4) 100%); }
+  .bar-empty { background: var(--surface2); }
+  .bar-label { font-size: 9px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+
+  /* ENTRIES */
+  .entry-list { display: flex; flex-direction: column; gap: 8px; }
+  .entry { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .entry-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-dim); margin-bottom: 8px; }
+  .entry-day { color: var(--accent); font-weight: 600; }
+  .entry-stats { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; margin-bottom: 6px; }
+  .entry-stat { color: var(--text-dim); }
+  .entry-stat .v { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .entry-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .entry-tag { font-size: 11px; background: var(--surface2); padding: 2px 8px; border-radius: 999px; color: var(--text-dim); }
+  .entry-tag.meth { color: var(--meth); }
+  .entry-tag.coc { color: var(--coc); }
+  .entry-notes { font-size: 13px; white-space: pre-wrap; word-break: break-word; margin-top: 6px; line-height: 1.6; }
+  .entry-delete { background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 11px; padding: 0; font-family: inherit; }
+  .entry-delete:hover { color: var(--red); }
+
+  /* TOOLKIT */
+  .list-editor { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .list-add { display: flex; gap: 6px; margin-bottom: 10px; }
+  .list-add .text-input { flex: 1; }
+  .list-add-btn { background: var(--accent); color: var(--bg); border: none; border-radius: 8px; padding: 0 14px; font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .list-items { display: flex; flex-direction: column; gap: 6px; }
+  .list-item {
+    background: var(--surface2); border: 1px solid var(--border-soft); border-radius: 8px;
+    padding: 10px 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  }
+  .list-item-text { font-size: 14px; flex: 1; word-break: break-word; }
+  .list-item-del { background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 16px; line-height: 1; padding: 0; font-family: inherit; }
+  .list-item-del:hover { color: var(--red); }
+
+  .empty {
+    text-align: center; color: var(--text-dim); font-size: 13px; padding: 20px;
+    border: 1px dashed var(--border); border-radius: 12px; background: var(--surface);
+  }
+
+  .alert {
+    background: rgba(255,77,106,0.06);
+    border: 1px solid rgba(255,77,106,0.25);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 16px;
+  }
+  .alert-title { color: var(--red); font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+  .alert ul { padding-left: 18px; margin-top: 6px; }
+  .alert li { margin-bottom: 2px; }
+
+  .disclaimer {
+    background: rgba(255,159,67,0.05);
+    border: 1px solid rgba(255,159,67,0.18);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 11px; color: var(--text-dim); line-height: 1.6;
+    margin-top: 16px;
+  }
+  .disclaimer strong { color: var(--orange); }
+
+  /* TABS */
+  .tabbar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    z-index: 50;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .tab {
+    padding: 12px 0 14px; text-align: center; font-size: 11px; color: var(--text-dim);
+    cursor: pointer; border: none; background: none; font-family: inherit; font-weight: 500;
+    transition: color 0.15s; letter-spacing: 0.05em;
+  }
+  .tab.active { color: var(--accent); }
+  .tab-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  @media (max-width: 480px) {
+    .days { font-size: 56px; }
+    .sub-days { font-size: 28px; }
+    .main-counter { padding: 24px 14px 18px; }
+    .scale { gap: 3px; }
+    .scale-btn { padding: 7px 0; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title">断薬トラッカー</div>
+      <div class="start-meta">
+        <span style="color:var(--meth)">●</span> メタンフェタミン 最終 4/1
+        　<span style="color:var(--coc)">●</span> コカイン 最終 4/18
+      </div>
+    </div>
+
+    <!-- =============== TODAY =============== -->
+    <div class="panel active" id="panel-today">
+      <!-- Main counter: based on most recent last-use -->
+      <div class="main-counter">
+        <div class="main-counter-content">
+          <div class="main-label">両物質 CLEAN</div>
+          <div class="days" id="days">0</div>
+          <div class="days-label">DAYS</div>
+          <div class="time-detail">
+            <div class="time-cell"><div class="time-num" id="hours">0</div><div class="time-unit">HOURS</div></div>
+            <div class="time-cell"><div class="time-num" id="minutes">0</div><div class="time-unit">MINUTES</div></div>
+            <div class="time-cell"><div class="time-num" id="seconds">0</div><div class="time-unit">SECONDS</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-substance counters -->
+      <div class="sub-counters">
+        <div class="sub-counter meth">
+          <div class="sub-name">メタンフェタミン</div>
+          <div class="sub-days" id="methDays">0</div>
+          <div class="sub-meta">日経過 / 最終 4/1</div>
+          <div class="sub-phase" id="methPhaseShort" style="color:var(--meth)">-</div>
+        </div>
+        <div class="sub-counter coc">
+          <div class="sub-name">コカイン</div>
+          <div class="sub-days" id="cocDays">0</div>
+          <div class="sub-meta">日経過 / 最終 4/18</div>
+          <div class="sub-phase" id="cocPhaseShort" style="color:var(--coc)">-</div>
+        </div>
+      </div>
+
+      <!-- Current phases -->
+      <div class="section">
+        <div class="section-title">現在のフェーズ</div>
+        <div id="currentPhases"></div>
+      </div>
+
+      <!-- Daily check-in -->
+      <div class="section">
+        <div class="section-title">今日のチェックイン</div>
+        <div class="checkin">
+          <div class="field">
+            <div class="field-label">気分 <span class="field-value"><span id="moodVal">-</span> / 10</span></div>
+            <div class="scale" id="moodScale"></div>
+          </div>
+          <div class="field">
+            <div class="field-label">渇望（やりたい衝動）<span class="field-value"><span id="craveVal">-</span> / 10</span></div>
+            <div class="scale" id="craveScale"></div>
+          </div>
+          <div class="field">
+            <div class="field-label">不安・抑うつ感 <span class="field-value"><span id="anxVal">-</span> / 10</span></div>
+            <div class="scale" id="anxScale"></div>
+          </div>
+          <div class="field">
+            <div class="field-label">アンヘドニア（楽しめなさ）<span class="field-value"><span id="anhVal">-</span> / 10</span></div>
+            <div class="scale" id="anhScale"></div>
+          </div>
+          <div class="input-row">
+            <div class="field">
+              <div class="field-label">睡眠（時間）</div>
+              <input class="num-input" id="sleepInput" type="number" min="0" max="24" step="0.5" placeholder="7.5">
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">症状</div>
+            <div class="chip-group" id="symptomChips"></div>
+          </div>
+          <div class="field">
+            <div class="field-label">トリガー（揺れたきっかけ）</div>
+            <div class="chip-group" id="triggerChips"></div>
+          </div>
+          <div class="field">
+            <div class="field-label">メモ</div>
+            <textarea class="textarea" id="notesInput" placeholder="気づき・出来事・思考..."></textarea>
+          </div>
+          <button class="save-btn" id="saveCheckin">チェックインを保存</button>
+        </div>
+      </div>
+
+      <!-- Quick craving log -->
+      <div class="section">
+        <div class="section-title">渇望が来た時に（HALTチェック）</div>
+        <div class="craving-box">
+          <div class="craving-title">いま揺れている</div>
+          <div class="craving-sub">衝動は波です。記録 → 30分待つ → 行動を起こす（散歩・電話）。「思い出ハイ（euphoric recall）」に注意：脳は良かった部分だけを思い出します。</div>
+          <div class="field">
+            <div class="field-label">どちら？</div>
+            <div class="substance-select" id="cravSubstance">
+              <button class="chip meth" data-sub="meth">メタンフェタミン</button>
+              <button class="chip coc" data-sub="coc">コカイン</button>
+              <button class="chip both" data-sub="both">両方/不明</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">強度 <span class="field-value"><span id="cravIntVal">-</span> / 10</span></div>
+            <div class="scale" id="cravIntScale"></div>
+          </div>
+          <div class="field">
+            <div class="field-label">HALT</div>
+            <div class="chip-group" id="haltChips">
+              <button class="chip warn" data-halt="hungry">空腹 H</button>
+              <button class="chip warn" data-halt="angry">怒り A</button>
+              <button class="chip warn" data-halt="lonely">孤独 L</button>
+              <button class="chip warn" data-halt="tired">疲労 T</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">きっかけ・状況</div>
+            <input class="text-input" id="cravingTrigger" placeholder="例：飲酒場面／特定の人／お金が入った／夜の街">
+          </div>
+          <button class="save-btn danger" id="saveCraving">記録して30分待つ</button>
+        </div>
+      </div>
+
+      <!-- Today's entries -->
+      <div class="section">
+        <div class="section-title">今日の記録</div>
+        <div class="entry-list" id="todayEntries"></div>
+      </div>
+    </div>
+
+    <!-- =============== HISTORY =============== -->
+    <div class="panel" id="panel-history">
+      <div class="section" style="margin-top:0;">
+        <div class="section-title">過去14日の傾向</div>
+        <div class="stat-summary" id="statSummary"></div>
+        <div class="chart">
+          <div class="chart-title"><span>気分</span><span>10 ─── 0</span></div>
+          <div class="chart-bars" id="moodChart"></div>
+        </div>
+        <div class="chart">
+          <div class="chart-title"><span>渇望</span><span>10 ─── 0</span></div>
+          <div class="chart-bars" id="craveChart"></div>
+        </div>
+        <div class="chart">
+          <div class="chart-title"><span>不安・抑うつ</span><span>10 ─── 0</span></div>
+          <div class="chart-bars" id="anxChart"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">マイルストーン（M=メタンフェタミン / C=コカイン）</div>
+        <div class="milestones" id="milestones"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">全チェックイン履歴</div>
+        <div class="entry-list" id="allCheckins"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">渇望ログ履歴</div>
+        <div class="entry-list" id="allCravings"></div>
+      </div>
+
+      <div class="section">
+        <button class="save-btn secondary" id="exportBtn">データをJSONで書き出す</button>
+      </div>
+    </div>
+
+    <!-- =============== TOOLKIT =============== -->
+    <div class="panel" id="panel-toolkit">
+      <div class="section" style="margin-top:0;">
+        <div class="section-title">なぜやめるのか（揺れた時に読む）</div>
+        <div class="list-editor">
+          <div class="list-add">
+            <input class="text-input" id="motivInput" placeholder="例：脳の回復／信頼を取り戻す／逮捕されない人生">
+            <button class="list-add-btn" data-list="motivations">追加</button>
+          </div>
+          <div class="list-items" id="motivList"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">コストの記録（思い出すために）</div>
+        <div class="list-editor">
+          <div class="list-add">
+            <input class="text-input" id="costInput" placeholder="例：使った金額／失った関係／健康への代償">
+            <button class="list-add-btn" data-list="costs">追加</button>
+          </div>
+          <div class="list-items" id="costList"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">渇望が来た時の対処法</div>
+        <div class="list-editor">
+          <div class="list-add">
+            <input class="text-input" id="copingInput" placeholder="例：冷水シャワー／散歩30分／○○に電話／食事">
+            <button class="list-add-btn" data-list="coping">追加</button>
+          </div>
+          <div class="list-items" id="copingList"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">避ける場所・人・物</div>
+        <div class="list-editor">
+          <div class="list-add">
+            <input class="text-input" id="avoidInput" placeholder="例：○○のクラブ／△△との連絡／特定の路地">
+            <button class="list-add-btn" data-list="avoid">追加</button>
+          </div>
+          <div class="list-items" id="avoidList"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">緊急連絡先</div>
+        <div class="list-editor">
+          <div class="list-add">
+            <input class="text-input" id="contactInput" placeholder="例：主治医／NA連絡先／いのちの電話 0570-783-556">
+            <button class="list-add-btn" data-list="contacts">追加</button>
+          </div>
+          <div class="list-items" id="contactList"></div>
+        </div>
+        <div class="alert">
+          <div class="alert-title">いま危機的な気持ちなら</div>
+          自殺念慮・幻覚・激しい混乱がある場合、迷わず:
+          <ul>
+            <li>いのちの電話 <strong>0570-783-556</strong>（10〜22時、毎月10日は終日）</li>
+            <li>よりそいホットライン <strong>0120-279-338</strong>（24時間無料）</li>
+            <li>救急 <strong>119</strong> / 警察 <strong>110</strong></li>
+            <li>NA（Narcotics Anonymous）日本：najapan.org</li>
+            <li>依存症専門医療機関への受診</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- =============== GUIDE =============== -->
+    <div class="panel" id="panel-guide">
+      <div class="section" style="margin-top:0;">
+        <div class="section-title">フェーズ別ガイド</div>
+        <div class="sub-tabs">
+          <button class="sub-tab meth active" data-sub="meth">メタンフェタミン</button>
+          <button class="sub-tab coc" data-sub="coc">コカイン</button>
+        </div>
+        <div class="sub-content active" id="guide-meth">
+          <div class="timeline" id="timeline-meth"></div>
+        </div>
+        <div class="sub-content" id="guide-coc">
+          <div class="timeline" id="timeline-coc"></div>
+        </div>
+      </div>
+
+      <div class="alert">
+        <div class="alert-title">特に警戒すべき時期</div>
+        <strong>メタンフェタミン</strong>では離脱初期（〜10日）と6〜8週目のアンヘドニア底で<strong>自殺念慮のリスク</strong>が高まることが報告されています。さらに、過去のメタンフェタミン使用は不眠・ストレス・再使用で<strong>精神病様症状（被害感・幻覚）が再来</strong>することがあります。
+        <br><br>
+        <strong>コカイン</strong>では2〜10週目の「消去期」に環境刺激（特に飲酒場面）が強烈な渇望を引き起こします。コカインと飲酒の組み合わせで生成されたcocaethyleneの記憶が、酒の場で渇望を爆発させます。当面は<strong>飲酒場面を避ける</strong>のが合理的です。
+      </div>
+
+      <div class="disclaimer">
+        <strong>注意:</strong> 記載のフェーズ・症状は文献的な一般パターンです。個人差が大きく、すべてを必ず体験するわけではありません。専門医への相談を強く推奨します（依存症外来・精神科・自助グループ）。このアプリは記録と自己観察の補助であり、医療的判断の代替ではありません。
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <nav class="tabbar">
+    <button class="tab active" data-panel="today"><span class="tab-icon">●</span>今日</button>
+    <button class="tab" data-panel="history"><span class="tab-icon">▦</span>履歴</button>
+    <button class="tab" data-panel="toolkit"><span class="tab-icon">◇</span>備え</button>
+    <button class="tab" data-panel="guide"><span class="tab-icon">⌖</span>ガイド</button>
+  </nav>
+
+<script>
+  // ============== CONFIG ==============
+  // 最終使用日翌日 0:00 が clean 開始
+  const SUBSTANCES = {
+    meth: {
+      id: 'meth',
+      name: 'メタンフェタミン',
+      short: 'METH',
+      cleanFrom: new Date(2026, 3, 2, 0, 0, 0), // 4/2 0:00
+      lastUseLabel: '4/1',
+      phases: [
+        {
+          from: 0, to: 3, name: 'クラッシュ期', tag: 'PHASE 1 / CRASH',
+          expected: [
+            '極度の疲労・過眠（24時間以上眠ることも）',
+            '激しい空腹・過食（特に糖質）',
+            '気分の急降下、抑うつ',
+            '渇望は意外と低い（嫌悪感さえあることも）',
+            '思考鈍化、精神運動制止'
+          ],
+          pitfalls: [
+            '【危険】抑うつ底での自殺念慮',
+            '「もう一度上げれば楽になる」思考',
+            'カフェイン・他物質での代用'
+          ],
+          actions: [
+            '眠ることを優先（罪悪感持たない）',
+            '水分・電解質・規則的な食事',
+            '一人にならない／所在を誰かに伝える',
+            '危機時はいのちの電話・受診'
+          ],
+          psychology: '極度の枯渇状態。脳のドーパミン受容体が下方修正された状態でゼロ供給になり、世界が灰色に見える。これは「あなたの本当の気分」ではなく、化学的なリバウンド。',
+          danger: '自殺念慮が強まる時期。一人でいない／鋭利物の隔離／緊急連絡先を手元に。'
+        },
+        {
+          from: 3, to: 10, name: '急性離脱期', tag: 'PHASE 2 / ACUTE WITHDRAWAL',
+          expected: [
+            'アンヘドニア顕著（何も楽しめない感覚）',
+            '睡眠周期の混乱（過眠と不眠の交代）',
+            '渇望が再び立ち上がる',
+            '易怒性・イライラ',
+            '集中力・記憶の低下を自覚',
+            '体重増加への不快感'
+          ],
+          pitfalls: [
+            '「集中できない自分」への焦燥から再使用',
+            '「少しだけ働くために」という言い訳',
+            '不眠→疲労→渇望のループ'
+          ],
+          actions: [
+            '生活時間を固定（就寝・起床時刻）',
+            '軽い運動（散歩20分）でドーパミン自然刺激',
+            'カフェイン制限（睡眠を守る）',
+            '外来予約を入れる'
+          ],
+          psychology: 'メタンフェタミンが提供していた「集中力」「生産性」「痩せ」は脳の報酬系を借金で前借りしていた状態。今はその利息を払っている。働けないのは怠惰ではなく回復の途中。'
+        },
+        {
+          from: 10, to: 42, name: '亜急性期', tag: 'PHASE 3 / SUBACUTE',
+          expected: [
+            '渇望が周期的に来る（数日〜1週間おき）',
+            '環境トリガーで強烈な渇望が誘発',
+            '「あの時の高揚」を強く想起',
+            'アンヘドニアの中で過去の体験が美化される',
+            '感情の鈍化（笑えない・泣けない）',
+            '焦燥・不全感'
+          ],
+          pitfalls: [
+            '【最重要】思い出ハイ（euphoric recall）― 良かった部分だけが記憶される',
+            '「自分は他のユーザーとは違う」幻想',
+            '性的記憶との結合トリガー（chemsex 場面）',
+            '痩せ願望との再結合'
+          ],
+          actions: [
+            '渇望が来たら必ずログ → 30分待つ',
+            'コスト記録（失ったもの）を読み返す',
+            '使用器具・連絡先・SNSを物理的に削除',
+            '自助グループへの参加（NA等）'
+          ],
+          psychology: '記憶の編集機能が「良かった瞬間」だけをハイライトして再生する。これは脳の生存戦略の暴走で、現実ではない。コストリストを見て補正する。',
+          danger: '6〜8週目に二次的な抑うつの底が来やすい。自殺念慮が再来したら受診。'
+        },
+        {
+          from: 42, to: 180, name: 'PAWS（遷延性離脱）', tag: 'PHASE 4 / PAWS',
+          expected: [
+            '渇望は減るが波で来る',
+            '認知機能の段階的回復（個人差大）',
+            '報酬感受性の徐々の回復',
+            '感情の機微が戻ってくる',
+            '夢の中での使用シーン（リアル）',
+            'ストレス時の脆弱性は継続'
+          ],
+          pitfalls: [
+            '「もう治った」過信による単発再使用',
+            '記念日反応',
+            '生活ストレスでの再燃',
+            '不眠期での代用渇望'
+          ],
+          actions: [
+            'ストレス管理（睡眠・運動・人間関係）',
+            '記録を続ける（油断対策）',
+            '新しい報酬源の確立（趣味・関係・仕事）'
+          ],
+          psychology: '回復は螺旋。同じ場所に戻ったように感じても視点は一段高い。脳の神経可塑性は使用期間×2程度の時間で大きく回復するが、感受性の完全な戻りには年単位かかる。'
+        },
+        {
+          from: 180, to: 365, name: '解放期', tag: 'PHASE 5 / EXTENDED RECOVERY',
+          expected: [
+            '渇望は管理可能に',
+            '認知機能の更なる改善',
+            '性的機能の回復',
+            '断薬が「普通」になる',
+            'アイデンティティの再構築'
+          ],
+          pitfalls: [
+            '「もう完全に克服した」過信',
+            '人生の転機（昇進・別れ・引っ越し）でのストレス再使用'
+          ],
+          actions: [
+            '危機時のプロトコルを書面化',
+            '同じ道を歩む人のサポート'
+          ],
+          psychology: '物質に支配されていた時間と精神的エネルギーが、本当に自分のものとして戻ってくる時期。'
+        },
+        {
+          from: 365, to: 99999, name: '長期回復', tag: 'PHASE 6 / LONG-TERM',
+          expected: [
+            '安定した断薬',
+            '時々来る記憶の再起（夢・特定の場面）',
+            '神経画像研究では1〜2年で多くの指標が改善',
+            'ストレス時の精神病様症状再来リスクは継続'
+          ],
+          pitfalls: [
+            '人生の大きなストレス時の単発再使用→急速な再依存',
+            '「もう何年もやっていないから大丈夫」'
+          ],
+          actions: [
+            '危機プロトコルの定期更新',
+            '継続的な自己観察'
+          ],
+          psychology: '寛解の継続。毎日の選択が新しいデフォルトを作り続ける。'
+        }
+      ]
+    },
+    coc: {
+      id: 'coc',
+      name: 'コカイン',
+      short: 'COC',
+      cleanFrom: new Date(2026, 3, 19, 0, 0, 0), // 4/19 0:00
+      lastUseLabel: '4/18',
+      phases: [
+        {
+          from: 0, to: 3, name: 'クラッシュ期', tag: 'PHASE 1 / CRASH',
+          expected: [
+            '急速な気分低下（数時間〜1日で展開）',
+            '強い疲労・過眠',
+            '過食',
+            '渇望は皮肉にも低い（嫌悪感）',
+            'ぼんやりした抑うつ'
+          ],
+          pitfalls: [
+            '「軽い」という錯覚で再使用',
+            'アルコール・他刺激物での代用'
+          ],
+          actions: [
+            '眠る・食べる・水分',
+            '24-72時間で次相に移ることを知っておく'
+          ],
+          psychology: 'コカインの半減期は短く、クラッシュも短期。だが直後の「ふっと普通」感が、もう一度の入口になる。'
+        },
+        {
+          from: 3, to: 10, name: '離脱期', tag: 'PHASE 2 / WITHDRAWAL',
+          expected: [
+            'アンヘドニア',
+            '不安・抑うつの台頭',
+            '渇望の再燃',
+            '睡眠の質低下',
+            '集中困難'
+          ],
+          pitfalls: [
+            '飲酒場面での渇望爆発',
+            '「お祝い」「ご褒美」枠での再使用',
+            '社交での誘い'
+          ],
+          actions: [
+            '当面アルコールを完全回避',
+            '飲み会・夜の街を断る／代替予定を入れる',
+            '使用に関わった連絡先をブロック'
+          ],
+          psychology: '気分の落ち込みは正常な薬理反応。「自分は鬱なのでは」と病気化せず、回復過程の一部と捉える。'
+        },
+        {
+          from: 10, to: 70, name: '消去期', tag: 'PHASE 3 / EXTINCTION',
+          expected: [
+            '環境トリガーが極めて強力',
+            '「何でもなかった日」に突然強い渇望',
+            '飲酒場面での渇望爆発（cocaethylene 記憶）',
+            '金銭・社交・夜の街などの誘発',
+            '渇望波と平穏のサイクル'
+          ],
+          pitfalls: [
+            '【最重要】コカイン+飲酒で形成された結合記憶 → 酒の場で渇望が爆発',
+            '急な金銭余裕での渇望増幅',
+            '「コントロールできていた」幻想',
+            '社交的成功体験との結合'
+          ],
+          actions: [
+            '【強く推奨】当面の完全断酒',
+            '金銭管理（誰かに預ける／使途透明化）',
+            '夜の街・特定の人を物理的に避ける',
+            '渇望ログを継続的に取り、トリガーパターンを把握'
+          ],
+          psychology: 'コカインは「成功・社交・お祝い」の文脈と強固に結合している。これらの場面に近づくたびに条件反射的渇望が起きる。条件付けは時間と非接触で減衰するが、テストすれば再強化される。'
+        },
+        {
+          from: 70, to: 365, name: '長期消去', tag: 'PHASE 4 / EXTENDED EXTINCTION',
+          expected: [
+            'トリガー反応の徐々の弱化',
+            '心血管系の徐々の回復',
+            '夢の中での使用シーン',
+            '渇望は希薄化するが消えはしない'
+          ],
+          pitfalls: [
+            '油断による単発再使用',
+            '「一回だけテスト」→ 高確率で全戻り',
+            '飲酒場面への復帰（最大の罠）'
+          ],
+          actions: [
+            'アルコールとの関係を再定義（断酒 or 厳格な制限）',
+            'お金が入った時のプロトコル',
+            '危機時の連絡先確保'
+          ],
+          psychology: '時間が最大の味方。条件付けは接触なしで自然に弱まる。テストせず、ただ離れていることが治療。'
+        },
+        {
+          from: 365, to: 99999, name: '維持期', tag: 'PHASE 5 / MAINTENANCE',
+          expected: [
+            '条件刺激への反応は残るが管理可能',
+            '飲酒場面は依然警戒対象',
+            '断薬が日常に',
+          ],
+          pitfalls: [
+            'ストレス時の単発再使用',
+            '「もう何年も大丈夫」'
+          ],
+          actions: [
+            '飲酒場面のプロトコル維持',
+            '継続観察'
+          ],
+          psychology: '完治ではなく寛解。条件付けの記憶は残るが、行動として再演しないことを選び続けられる状態。'
+        }
+      ]
+    }
+  };
+
+  const KEY = {
+    checkins: 'dansya_v3_checkins',
+    cravings: 'dansya_v3_cravings',
+    motivations: 'dansya_v3_motivations',
+    coping: 'dansya_v3_coping',
+    contacts: 'dansya_v3_contacts',
+    costs: 'dansya_v3_costs',
+    avoid: 'dansya_v3_avoid',
+  };
+
+  // 両物質クリーン日数 = 最も新しい cleanFrom 基準
+  const BOTH_CLEAN_FROM = new Date(Math.max(SUBSTANCES.meth.cleanFrom.getTime(), SUBSTANCES.coc.cleanFrom.getTime()));
+
+  const MILESTONES = [
+    { days: 1, name: '初日通過' },
+    { days: 3, name: '3日（クラッシュ通過）' },
+    { days: 7, name: '1週間' },
+    { days: 14, name: '2週間' },
+    { days: 30, name: '1ヶ月' },
+    { days: 60, name: '2ヶ月' },
+    { days: 90, name: '3ヶ月' },
+    { days: 180, name: '半年' },
+    { days: 365, name: '1年' },
+    { days: 730, name: '2年' },
+  ];
+
+  // 物質非依存トリガー＋特異
+  const TRIGGERS = ['ストレス', '退屈', '飲酒場面', '夜', '一人', '怒り', '孤独', '疲労', 'お祝い', 'SNS', '記念日', '不安', '不眠', '金銭', '特定の人', '特定の場所', '夢', '集中したい', '社交'];
+  const SYMPTOMS = ['不眠', '過眠', '頭痛', '吐き気', '発汗', '震え', '動悸', '倦怠感', '集中力低下', '頭の霧', 'ソワソワ', '食欲不振', '過食', '抑うつ', '易怒性', '感情鈍化', '被害感', '幻覚的体験', '感覚過敏'];
+
+  // ============== STORAGE ==============
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+  // ============== HELPERS ==============
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => document.querySelectorAll(s);
+
+  function dayCountFrom(start, ts = Date.now()) {
+    return Math.max(0, Math.floor((ts - start.getTime()) / 86400000));
+  }
+  function fmtDateShort(ts) {
+    const d = new Date(ts);
+    return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+  function getCurrentPhase(sub, d) {
+    return sub.phases.find(p => d >= p.from && d < p.to) || sub.phases[sub.phases.length-1];
+  }
+  function isToday(ts) {
+    const a = new Date(ts), b = new Date();
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
+  // ============== COUNTER ==============
+  function updateCounter() {
+    const diff = Date.now() - BOTH_CLEAN_FROM.getTime();
+    if (diff < 0) return 0;
+    const totalSec = Math.floor(diff / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hours = Math.floor((totalSec % 86400) / 3600);
+    const minutes = Math.floor((totalSec % 3600) / 60);
+    const seconds = totalSec % 60;
+    $('#days').textContent = days;
+    $('#hours').textContent = String(hours).padStart(2,'0');
+    $('#minutes').textContent = String(minutes).padStart(2,'0');
+    $('#seconds').textContent = String(seconds).padStart(2,'0');
+
+    const methDay = dayCountFrom(SUBSTANCES.meth.cleanFrom);
+    const cocDay = dayCountFrom(SUBSTANCES.coc.cleanFrom);
+    $('#methDays').textContent = methDay;
+    $('#cocDays').textContent = cocDay;
+    $('#methPhaseShort').textContent = getCurrentPhase(SUBSTANCES.meth, methDay).name;
+    $('#cocPhaseShort').textContent = getCurrentPhase(SUBSTANCES.coc, cocDay).name;
+    return { days, methDay, cocDay };
+  }
+
+  // ============== PHASE CARD ==============
+  function buildPhaseCard(sub, d, klass) {
+    const p = getCurrentPhase(sub, d);
+    const range = p.to >= 99999 ? `Day ${p.from}+` : `Day ${p.from}-${p.to-1}`;
+    return `
+      <div class="phase-card ${klass}">
+        <div class="phase-tag ${klass}">${p.tag} · ${range}</div>
+        <div class="phase-name">${sub.name}：${p.name}</div>
+        <div class="phase-day">現在 Day ${d}</div>
+        <div class="phase-section">
+          <div class="phase-section-title psy">心理状態</div>
+          <div class="phase-psy">${p.psychology}</div>
+        </div>
+        <div class="phase-section">
+          <div class="phase-section-title">この時期によくあること</div>
+          <ul class="phase-list">${p.expected.map(x=>`<li>${x}</li>`).join('')}</ul>
+        </div>
+        <div class="phase-section">
+          <div class="phase-section-title warn">注意・落とし穴</div>
+          <ul class="phase-list">${p.pitfalls.map(x=>`<li>${x}</li>`).join('')}</ul>
+        </div>
+        <div class="phase-section">
+          <div class="phase-section-title act">対処</div>
+          <ul class="phase-list">${p.actions.map(x=>`<li>${x}</li>`).join('')}</ul>
+        </div>
+        ${p.danger ? `<div class="danger-note"><strong>⚠ 警戒：</strong> ${p.danger}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderCurrentPhases() {
+    const methD = dayCountFrom(SUBSTANCES.meth.cleanFrom);
+    const cocD = dayCountFrom(SUBSTANCES.coc.cleanFrom);
+    $('#currentPhases').innerHTML =
+      buildPhaseCard(SUBSTANCES.meth, methD, 'meth') +
+      buildPhaseCard(SUBSTANCES.coc, cocD, 'coc');
+  }
+
+  // ============== TIMELINE ==============
+  function renderTimeline(sub, klass, containerId) {
+    const d = dayCountFrom(sub.cleanFrom);
+    const wrap = $('#' + containerId); wrap.innerHTML = '';
+    sub.phases.forEach((p, idx) => {
+      const isCurrent = d >= p.from && d < p.to;
+      const isPassed = d >= p.to;
+      const range = p.to >= 99999 ? `Day ${p.from}+` : `Day ${p.from}-${p.to-1}`;
+      const row = document.createElement('div');
+      row.className = 'phase-row ' + klass + (isCurrent ? ' current' : '') + (isPassed ? ' passed' : '');
+      row.innerHTML = `
+        <div class="phase-row-head">
+          <div class="phase-row-name">${idx+1}. ${p.name}</div>
+          <div class="phase-row-range">${range}</div>
+        </div>
+        <div class="phase-row-body">
+          <div class="phase-section">
+            <div class="phase-section-title psy">心理状態</div>
+            <div class="phase-psy">${p.psychology}</div>
+          </div>
+          <div class="phase-section">
+            <div class="phase-section-title">この時期によくあること</div>
+            <ul class="phase-list">${p.expected.map(x=>`<li>${x}</li>`).join('')}</ul>
+          </div>
+          <div class="phase-section">
+            <div class="phase-section-title warn">注意・落とし穴</div>
+            <ul class="phase-list">${p.pitfalls.map(x=>`<li>${x}</li>`).join('')}</ul>
+          </div>
+          <div class="phase-section">
+            <div class="phase-section-title act">対処</div>
+            <ul class="phase-list">${p.actions.map(x=>`<li>${x}</li>`).join('')}</ul>
+          </div>
+          ${p.danger ? `<div class="danger-note"><strong>⚠ 警戒：</strong> ${p.danger}</div>` : ''}
+        </div>
+      `;
+      row.querySelector('.phase-row-head').addEventListener('click', () => row.classList.toggle('expanded'));
+      if (isCurrent) row.classList.add('expanded');
+      wrap.appendChild(row);
+    });
+  }
+
+  // ============== MILESTONES ==============
+  function renderMilestones() {
+    const wrap = $('#milestones'); wrap.innerHTML = '';
+    const methD = dayCountFrom(SUBSTANCES.meth.cleanFrom);
+    const cocD = dayCountFrom(SUBSTANCES.coc.cleanFrom);
+    MILESTONES.forEach(m => {
+      const methAch = methD >= m.days;
+      const cocAch = cocD >= m.days;
+      const bothAch = methAch && cocAch;
+      const el = document.createElement('div');
+      el.className = 'milestone' + (bothAch ? ' achieved' : '');
+      el.innerHTML = `
+        <div class="milestone-left">
+          <div class="milestone-icon">${bothAch ? '✓' : ''}</div>
+          <div>${m.name}</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="milestone-progress">
+            <div class="dot meth ${methAch ? 'on' : ''}" title="メタンフェタミン"></div>
+            <div class="dot coc ${cocAch ? 'on' : ''}" title="コカイン"></div>
+          </div>
+          <div class="milestone-days">${m.days}日</div>
+        </div>`;
+      wrap.appendChild(el);
+    });
+  }
+
+  // ============== CHECK-IN FORM ==============
+  let formState = { mood: null, crave: null, anx: null, anh: null, symptoms: [], triggers: [] };
+
+  function buildScale(containerId, key, danger) {
+    const c = $('#' + containerId); c.innerHTML = '';
+    for (let i = 1; i <= 10; i++) {
+      const b = document.createElement('button');
+      b.className = 'scale-btn' + (danger === 'high' ? ' warn' : '');
+      b.textContent = i;
+      b.dataset.value = i;
+      b.addEventListener('click', () => {
+        formState[key] = i;
+        c.querySelectorAll('.scale-btn').forEach(x => x.classList.remove('active', 'warn'));
+        b.classList.add('active');
+        if (danger === 'high' && i >= 7) b.classList.add('warn');
+        const labelMap = { mood: 'moodVal', crave: 'craveVal', anx: 'anxVal', anh: 'anhVal', cravInt: 'cravIntVal' };
+        if (labelMap[key]) $('#' + labelMap[key]).textContent = i;
+      });
+      c.appendChild(b);
+    }
+  }
+
+  function buildChips(containerId, items, key) {
+    const c = $('#' + containerId); c.innerHTML = '';
+    items.forEach(item => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = item;
+      b.dataset.value = item;
+      b.addEventListener('click', () => {
+        b.classList.toggle('active');
+        const arr = formState[key];
+        const i = arr.indexOf(item);
+        if (i >= 0) arr.splice(i, 1); else arr.push(item);
+      });
+      c.appendChild(b);
+    });
+  }
+
+  function resetCheckinForm() {
+    formState = { mood: null, crave: null, anx: null, anh: null, symptoms: [], triggers: [] };
+    ['moodVal', 'craveVal', 'anxVal', 'anhVal'].forEach(id => $('#' + id).textContent = '-');
+    $$('#panel-today .scale-btn, #panel-today .chip').forEach(b => {
+      if (!b.closest('#cravSubstance') && !b.closest('#haltChips')) b.classList.remove('active', 'warn');
+    });
+    $('#sleepInput').value = '';
+    $('#notesInput').value = '';
+  }
+
+  $('#saveCheckin').addEventListener('click', () => {
+    if (formState.mood == null && formState.crave == null && formState.anx == null && formState.anh == null && !$('#notesInput').value.trim()) {
+      alert('何か入力してください'); return;
+    }
+    const checkins = load(KEY.checkins, []);
+    checkins.push({
+      id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
+      ts: Date.now(),
+      methDay: dayCountFrom(SUBSTANCES.meth.cleanFrom),
+      cocDay: dayCountFrom(SUBSTANCES.coc.cleanFrom),
+      mood: formState.mood, crave: formState.crave, anx: formState.anx, anh: formState.anh,
+      sleep: parseFloat($('#sleepInput').value) || null,
+      symptoms: [...formState.symptoms],
+      triggers: [...formState.triggers],
+      notes: $('#notesInput').value.trim(),
+    });
+    save(KEY.checkins, checkins);
+    resetCheckinForm();
+    renderTodayEntries();
+    renderHistory();
+  });
+
+  // ============== CRAVING ==============
+  let cravingState = { intensity: null, halt: [], substance: null };
+
+  $$('#cravSubstance .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      $$('#cravSubstance .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      cravingState.substance = c.dataset.sub;
+    });
+  });
+
+  $$('#haltChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      c.classList.toggle('active');
+      const v = c.dataset.halt;
+      const i = cravingState.halt.indexOf(v);
+      if (i >= 0) cravingState.halt.splice(i, 1); else cravingState.halt.push(v);
+    });
+  });
+
+  $('#saveCraving').addEventListener('click', () => {
+    if (cravingState.intensity == null) { alert('強度を選んでください'); return; }
+    if (!cravingState.substance) { alert('物質を選んでください'); return; }
+    const list = load(KEY.cravings, []);
+    list.push({
+      id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
+      ts: Date.now(),
+      methDay: dayCountFrom(SUBSTANCES.meth.cleanFrom),
+      cocDay: dayCountFrom(SUBSTANCES.coc.cleanFrom),
+      substance: cravingState.substance,
+      intensity: cravingState.intensity,
+      halt: [...cravingState.halt],
+      trigger: $('#cravingTrigger').value.trim(),
+    });
+    save(KEY.cravings, list);
+    cravingState = { intensity: null, halt: [], substance: null };
+    $('#cravIntVal').textContent = '-';
+    $('#cravingTrigger').value = '';
+    $$('#cravIntScale .scale-btn, #haltChips .chip, #cravSubstance .chip').forEach(b => b.classList.remove('active'));
+    renderTodayEntries();
+    renderHistory();
+    alert('記録しました。30分待ちましょう。\n衝動は波で、必ず引きます。\n備えタブの対処法・コスト記録も読み返してください。');
+  });
+
+  // ============== ENTRIES RENDER ==============
+  function subTag(s) {
+    if (s === 'meth') return '<span class="entry-tag meth">METH</span>';
+    if (s === 'coc') return '<span class="entry-tag coc">COC</span>';
+    if (s === 'both') return '<span class="entry-tag">両方</span>';
+    return '';
+  }
+
+  function renderEntry(e, type) {
+    const div = document.createElement('div');
+    div.className = 'entry';
+    if (type === 'checkin') {
+      const stats = [];
+      if (e.mood != null) stats.push(`<span class="entry-stat">気分 <span class="v">${e.mood}</span></span>`);
+      if (e.crave != null) stats.push(`<span class="entry-stat">渇望 <span class="v">${e.crave}</span></span>`);
+      if (e.anx != null) stats.push(`<span class="entry-stat">不安 <span class="v">${e.anx}</span></span>`);
+      if (e.anh != null) stats.push(`<span class="entry-stat">アンヘ <span class="v">${e.anh}</span></span>`);
+      if (e.sleep != null) stats.push(`<span class="entry-stat">睡眠 <span class="v">${e.sleep}h</span></span>`);
+      const tags = [...(e.symptoms||[]), ...(e.triggers||[])].map(t => `<span class="entry-tag">${t}</span>`).join('');
+      const dayLabel = e.methDay != null ? `M${e.methDay}/C${e.cocDay}` : `Day ${e.day || '-'}`;
+      div.innerHTML = `
+        <div class="entry-meta">
+          <span><span class="entry-day">${dayLabel}</span> · ${fmtDateShort(e.ts)}</span>
+          <button class="entry-delete" data-id="${e.id}" data-type="checkin">削除</button>
+        </div>
+        ${stats.length ? `<div class="entry-stats">${stats.join('')}</div>` : ''}
+        ${tags ? `<div class="entry-tags">${tags}</div>` : ''}
+        ${e.notes ? `<div class="entry-notes"></div>` : ''}
+      `;
+      if (e.notes) div.querySelector('.entry-notes').textContent = e.notes;
+    } else {
+      const haltMap = { hungry: '空腹', angry: '怒り', lonely: '孤独', tired: '疲労' };
+      const haltTags = (e.halt||[]).map(h => `<span class="entry-tag">${haltMap[h]||h}</span>`).join('');
+      const dayLabel = e.methDay != null ? `M${e.methDay}/C${e.cocDay}` : `Day ${e.day || '-'}`;
+      div.innerHTML = `
+        <div class="entry-meta">
+          <span><span class="entry-day">${dayLabel}</span> · ${fmtDateShort(e.ts)} · 渇望ログ ${subTag(e.substance)}</span>
+          <button class="entry-delete" data-id="${e.id}" data-type="craving">削除</button>
+        </div>
+        <div class="entry-stats"><span class="entry-stat">強度 <span class="v" style="color:var(--orange)">${e.intensity}</span></span></div>
+        ${haltTags ? `<div class="entry-tags">${haltTags}</div>` : ''}
+        ${e.trigger ? `<div class="entry-notes"></div>` : ''}
+      `;
+      if (e.trigger) div.querySelector('.entry-notes').textContent = e.trigger;
+    }
+    div.querySelector('.entry-delete').addEventListener('click', (ev) => {
+      const id = ev.target.dataset.id;
+      const t = ev.target.dataset.type;
+      if (!confirm('削除しますか？')) return;
+      const k = t === 'checkin' ? KEY.checkins : KEY.cravings;
+      save(k, load(k, []).filter(x => x.id !== id));
+      renderTodayEntries(); renderHistory();
+    });
+    return div;
+  }
+
+  function renderTodayEntries() {
+    const c = load(KEY.checkins, []).filter(e => isToday(e.ts));
+    const cr = load(KEY.cravings, []).filter(e => isToday(e.ts));
+    const all = [...c.map(e=>({e, t:'checkin'})), ...cr.map(e=>({e, t:'craving'}))]
+      .sort((a,b) => b.e.ts - a.e.ts);
+    const wrap = $('#todayEntries'); wrap.innerHTML = '';
+    if (all.length === 0) { wrap.innerHTML = '<div class="empty">今日はまだ記録がありません</div>'; return; }
+    all.forEach(({e,t}) => wrap.appendChild(renderEntry(e, t)));
+  }
+
+  function renderHistory() {
+    const checkins = load(KEY.checkins, []).sort((a,b) => b.ts - a.ts);
+    const cravings = load(KEY.cravings, []).sort((a,b) => b.ts - a.ts);
+
+    // 14日: コカイン基準（より新しい）でX軸
+    const byDay = {};
+    checkins.forEach(e => {
+      const d = e.cocDay != null ? e.cocDay : (e.day || 0);
+      if (!byDay[d] || byDay[d].ts < e.ts) byDay[d] = e;
+    });
+    const today = dayCountFrom(SUBSTANCES.coc.cleanFrom);
+    const last14 = [];
+    for (let i = 13; i >= 0; i--) last14.push(byDay[today - i] || null);
+
+    const avg = (arr, k) => {
+      const v = arr.filter(x => x && x[k] != null).map(x => x[k]);
+      return v.length ? (v.reduce((s,x)=>s+x,0) / v.length) : null;
+    };
+    const m = avg(last14, 'mood'), cr = avg(last14, 'crave'), ax = avg(last14, 'anx');
+    $('#statSummary').innerHTML = `
+      <div class="stat-cell"><div class="stat-num mood">${m==null?'-':m.toFixed(1)}</div><div class="stat-label">気分平均</div></div>
+      <div class="stat-cell"><div class="stat-num crave">${cr==null?'-':cr.toFixed(1)}</div><div class="stat-label">渇望平均</div></div>
+      <div class="stat-cell"><div class="stat-num anx">${ax==null?'-':ax.toFixed(1)}</div><div class="stat-label">不安平均</div></div>
+    `;
+
+    function chart(elId, k, cls) {
+      const wrap = $('#' + elId); wrap.innerHTML = '';
+      last14.forEach((e, idx) => {
+        const col = document.createElement('div');
+        col.className = 'bar-col';
+        const v = e ? e[k] : null;
+        const h = v != null ? (v / 10) * 100 : 0;
+        const isToday = idx === 13;
+        col.innerHTML = `
+          <div class="bar ${v != null ? cls : 'bar-empty'}" style="height:${h}%"></div>
+          <div class="bar-label">${isToday ? 'T' : (today - (13 - idx))}</div>
+        `;
+        wrap.appendChild(col);
+      });
+    }
+    chart('moodChart', 'mood', 'mood');
+    chart('craveChart', 'crave', 'crave');
+    chart('anxChart', 'anx', 'anx');
+
+    const cw = $('#allCheckins'); cw.innerHTML = '';
+    if (checkins.length === 0) cw.innerHTML = '<div class="empty">記録なし</div>';
+    else checkins.forEach(e => cw.appendChild(renderEntry(e, 'checkin')));
+
+    const crw = $('#allCravings'); crw.innerHTML = '';
+    if (cravings.length === 0) crw.innerHTML = '<div class="empty">記録なし</div>';
+    else cravings.forEach(e => crw.appendChild(renderEntry(e, 'craving')));
+  }
+
+  // ============== LIST EDITORS ==============
+  const LIST_CONFIG = {
+    motivations: { input: '#motivInput', list: '#motivList', key: KEY.motivations, empty: 'まだ理由が登録されていません' },
+    coping:      { input: '#copingInput', list: '#copingList', key: KEY.coping, empty: '対処法を登録しましょう' },
+    contacts:    { input: '#contactInput', list: '#contactList', key: KEY.contacts, empty: '緊急連絡先を登録しましょう' },
+    costs:       { input: '#costInput', list: '#costList', key: KEY.costs, empty: '失ったもの・代償を書き出すと渇望時に効きます' },
+    avoid:       { input: '#avoidInput', list: '#avoidList', key: KEY.avoid, empty: '具体的な人・場所・物を書き出しておく' },
+  };
+
+  function renderList(name) {
+    const cfg = LIST_CONFIG[name];
+    const items = load(cfg.key, []);
+    const wrap = $(cfg.list); wrap.innerHTML = '';
+    if (items.length === 0) { wrap.innerHTML = `<div class="empty">${cfg.empty}</div>`; return; }
+    items.forEach((it, idx) => {
+      const div = document.createElement('div');
+      div.className = 'list-item';
+      div.innerHTML = `<div class="list-item-text"></div><button class="list-item-del">×</button>`;
+      div.querySelector('.list-item-text').textContent = it;
+      div.querySelector('.list-item-del').addEventListener('click', () => {
+        items.splice(idx, 1); save(cfg.key, items); renderList(name);
+      });
+      wrap.appendChild(div);
+    });
+  }
+
+  $$('.list-add-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.list;
+      const cfg = LIST_CONFIG[name];
+      const inp = $(cfg.input);
+      const v = inp.value.trim();
+      if (!v) return;
+      const items = load(cfg.key, []);
+      items.push(v);
+      save(cfg.key, items);
+      inp.value = '';
+      renderList(name);
+    });
+  });
+
+  // ============== EXPORT ==============
+  $('#exportBtn').addEventListener('click', () => {
+    const data = {
+      exported_at: new Date().toISOString(),
+      meth_clean_from: SUBSTANCES.meth.cleanFrom.toISOString(),
+      coc_clean_from: SUBSTANCES.coc.cleanFrom.toISOString(),
+      checkins: load(KEY.checkins, []),
+      cravings: load(KEY.cravings, []),
+      motivations: load(KEY.motivations, []),
+      coping: load(KEY.coping, []),
+      contacts: load(KEY.contacts, []),
+      costs: load(KEY.costs, []),
+      avoid: load(KEY.avoid, []),
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `dansya-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // ============== TABS ==============
+  $$('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      $$('.tab').forEach(x => x.classList.remove('active'));
+      $$('.panel').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      $('#panel-' + t.dataset.panel).classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // Substance sub-tabs (in guide)
+  $$('.sub-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      $$('.sub-tab').forEach(x => x.classList.remove('active'));
+      $$('.sub-content').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      $('#guide-' + t.dataset.sub).classList.add('active');
+    });
+  });
+
+  // ============== INIT ==============
+  buildScale('moodScale', 'mood');
+  buildScale('craveScale', 'crave', 'high');
+  buildScale('anxScale', 'anx', 'high');
+  buildScale('anhScale', 'anh', 'high');
+  buildScale('cravIntScale', 'cravInt', 'high');
+  $$('#cravIntScale .scale-btn').forEach(b => {
+    b.addEventListener('click', () => { cravingState.intensity = parseInt(b.dataset.value); });
+  });
+  buildChips('symptomChips', SYMPTOMS, 'symptoms');
+  buildChips('triggerChips', TRIGGERS, 'triggers');
+
+  function tick() {
+    updateCounter();
+    renderCurrentPhases();
+  }
+  tick();
+  renderTimeline(SUBSTANCES.meth, 'meth', 'timeline-meth');
+  renderTimeline(SUBSTANCES.coc, 'coc', 'timeline-coc');
+  renderMilestones();
+  renderTodayEntries();
+  renderHistory();
+  Object.keys(LIST_CONFIG).forEach(renderList);
+
+  setInterval(updateCounter, 1000);
+  setInterval(() => {
+    renderCurrentPhases();
+    renderTimeline(SUBSTANCES.meth, 'meth', 'timeline-meth');
+    renderTimeline(SUBSTANCES.coc, 'coc', 'timeline-coc');
+    renderMilestones();
+  }, 60000);
+</script>
+</body>
+</html>
