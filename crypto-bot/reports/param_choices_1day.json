@@ -1,0 +1,980 @@
+{
+ "buy_hold": [
+  {
+   "test_from": "2019-06-01",
+   "params": {}
+  },
+  {
+   "test_from": "2019-12-01",
+   "params": {}
+  },
+  {
+   "test_from": "2020-06-01",
+   "params": {}
+  },
+  {
+   "test_from": "2020-12-01",
+   "params": {}
+  },
+  {
+   "test_from": "2021-06-01",
+   "params": {}
+  },
+  {
+   "test_from": "2021-12-01",
+   "params": {}
+  },
+  {
+   "test_from": "2022-06-01",
+   "params": {}
+  },
+  {
+   "test_from": "2022-12-01",
+   "params": {}
+  },
+  {
+   "test_from": "2023-06-01",
+   "params": {}
+  },
+  {
+   "test_from": "2023-12-01",
+   "params": {}
+  },
+  {
+   "test_from": "2024-06-01",
+   "params": {}
+  },
+  {
+   "test_from": "2024-12-01",
+   "params": {}
+  },
+  {
+   "test_from": "2025-06-01",
+   "params": {}
+  },
+  {
+   "test_from": "2025-12-01",
+   "params": {}
+  },
+  {
+   "test_from": "2026-06-01",
+   "params": {}
+  },
+  {
+   "test_from": "2026-12-01",
+   "params": {}
+  }
+ ],
+ "sma_cross": [
+  {
+   "test_from": "2019-06-01",
+   "params": {
+    "fast": 10,
+    "slow": 30
+   }
+  },
+  {
+   "test_from": "2019-12-01",
+   "params": {
+    "fast": 50,
+    "slow": 100
+   }
+  },
+  {
+   "test_from": "2020-06-01",
+   "params": {
+    "fast": 5,
+    "slow": 100
+   }
+  },
+  {
+   "test_from": "2020-12-01",
+   "params": {
+    "fast": 10,
+    "slow": 50
+   }
+  },
+  {
+   "test_from": "2021-06-01",
+   "params": {
+    "fast": 5,
+    "slow": 100
+   }
+  },
+  {
+   "test_from": "2021-12-01",
+   "params": {
+    "fast": 5,
+    "slow": 30
+   }
+  },
+  {
+   "test_from": "2022-06-01",
+   "params": {
+    "fast": 10,
+    "slow": 100
+   }
+  },
+  {
+   "test_from": "2022-12-01",
+   "params": {
+    "fast": 10,
+    "slow": 100
+   }
+  },
+  {
+   "test_from": "2023-06-01",
+   "params": {
+    "fast": 10,
+    "slow": 100
+   }
+  },
+  {
+   "test_from": "2023-12-01",
+   "params": {
+    "fast": 20,
+    "slow": 200
+   }
+  },
+  {
+   "test_from": "2024-06-01",
+   "params": {
+    "fast": 5,
+    "slow": 200
+   }
+  },
+  {
+   "test_from": "2024-12-01",
+   "params": {
+    "fast": 5,
+    "slow": 50
+   }
+  },
+  {
+   "test_from": "2025-06-01",
+   "params": {
+    "fast": 5,
+    "slow": 100
+   }
+  },
+  {
+   "test_from": "2025-12-01",
+   "params": {
+    "fast": 20,
+    "slow": 100
+   }
+  },
+  {
+   "test_from": "2026-06-01",
+   "params": {
+    "fast": 20,
+    "slow": 100
+   }
+  },
+  {
+   "test_from": "2026-12-01",
+   "params": {
+    "fast": 20,
+    "slow": 50
+   }
+  }
+ ],
+ "ema_cross": [
+  {
+   "test_from": "2019-06-01",
+   "params": {
+    "fast": 5,
+    "slow": 30
+   }
+  },
+  {
+   "test_from": "2019-12-01",
+   "params": {
+    "fast": 5,
+    "slow": 50
+   }
+  },
+  {
+   "test_from": "2020-06-01",
+   "params": {
+    "fast": 5,
+    "slow": 50
+   }
+  },
+  {
+   "test_from": "2020-12-01",
+   "params": {
+    "fast": 10,
+    "slow": 50
+   }
+  },
+  {
+   "test_from": "2021-06-01",
+   "params": {
+    "fast": 20,
+    "slow": 50
+   }
+  },
+  {
+   "test_from": "2021-12-01",
+   "params": {
+    "fast": 10,
+    "slow": 30
+   }
+  },
+  {
+   "test_from": "2022-06-01",
+   "params": {
+    "fast": 20,
+    "slow": 50
+   }
+  },
+  {
+   "test_from": "2022-12-01",
+   "params": {
+    "fast": 20,
+    "slow": 50
+   }
+  },
+  {
+   "test_from": "2023-06-01",
+   "params": {
+    "fast": 10,
+    "slow": 200
+   }
+  },
+  {
+   "test_from": "2023-12-01",
+   "params": {
+    "fast": 10,
+    "slow": 100
+   }
+  },
+  {
+   "test_from": "2024-06-01",
+   "params": {
+    "fast": 10,
+    "slow": 200
+   }
+  },
+  {
+   "test_from": "2024-12-01",
+   "params": {
+    "fast": 5,
+    "slow": 30
+   }
+  },
+  {
+   "test_from": "2025-06-01",
+   "params": {
+    "fast": 5,
+    "slow": 50
+   }
+  },
+  {
+   "test_from": "2025-12-01",
+   "params": {
+    "fast": 5,
+    "slow": 50
+   }
+  },
+  {
+   "test_from": "2026-06-01",
+   "params": {
+    "fast": 5,
+    "slow": 50
+   }
+  },
+  {
+   "test_from": "2026-12-01",
+   "params": {
+    "fast": 5,
+    "slow": 50
+   }
+  }
+ ],
+ "donchian": [
+  {
+   "test_from": "2019-06-01",
+   "params": {
+    "entry": 100,
+    "exit": 10
+   }
+  },
+  {
+   "test_from": "2019-12-01",
+   "params": {
+    "entry": 100,
+    "exit": 10
+   }
+  },
+  {
+   "test_from": "2020-06-01",
+   "params": {
+    "entry": 40,
+    "exit": 20
+   }
+  },
+  {
+   "test_from": "2020-12-01",
+   "params": {
+    "entry": 40,
+    "exit": 20
+   }
+  },
+  {
+   "test_from": "2021-06-01",
+   "params": {
+    "entry": 40,
+    "exit": 20
+   }
+  },
+  {
+   "test_from": "2021-12-01",
+   "params": {
+    "entry": 40,
+    "exit": 20
+   }
+  },
+  {
+   "test_from": "2022-06-01",
+   "params": {
+    "entry": 40,
+    "exit": 20
+   }
+  },
+  {
+   "test_from": "2022-12-01",
+   "params": {
+    "entry": 55,
+    "exit": 20
+   }
+  },
+  {
+   "test_from": "2023-06-01",
+   "params": {
+    "entry": 55,
+    "exit": 10
+   }
+  },
+  {
+   "test_from": "2023-12-01",
+   "params": {
+    "entry": 55,
+    "exit": 10
+   }
+  },
+  {
+   "test_from": "2024-06-01",
+   "params": {
+    "entry": 55,
+    "exit": 40
+   }
+  },
+  {
+   "test_from": "2024-12-01",
+   "params": {
+    "entry": 40,
+    "exit": 40
+   }
+  },
+  {
+   "test_from": "2025-06-01",
+   "params": {
+    "entry": 40,
+    "exit": 40
+   }
+  },
+  {
+   "test_from": "2025-12-01",
+   "params": {
+    "entry": 40,
+    "exit": 40
+   }
+  },
+  {
+   "test_from": "2026-06-01",
+   "params": {
+    "entry": 40,
+    "exit": 20
+   }
+  },
+  {
+   "test_from": "2026-12-01",
+   "params": {
+    "entry": 40,
+    "exit": 40
+   }
+  }
+ ],
+ "tsmom": [
+  {
+   "test_from": "2019-06-01",
+   "params": {
+    "lookback": 14
+   }
+  },
+  {
+   "test_from": "2019-12-01",
+   "params": {
+    "lookback": 14
+   }
+  },
+  {
+   "test_from": "2020-06-01",
+   "params": {
+    "lookback": 30
+   }
+  },
+  {
+   "test_from": "2020-12-01",
+   "params": {
+    "lookback": 30
+   }
+  },
+  {
+   "test_from": "2021-06-01",
+   "params": {
+    "lookback": 30
+   }
+  },
+  {
+   "test_from": "2021-12-01",
+   "params": {
+    "lookback": 30
+   }
+  },
+  {
+   "test_from": "2022-06-01",
+   "params": {
+    "lookback": 30
+   }
+  },
+  {
+   "test_from": "2022-12-01",
+   "params": {
+    "lookback": 30
+   }
+  },
+  {
+   "test_from": "2023-06-01",
+   "params": {
+    "lookback": 30
+   }
+  },
+  {
+   "test_from": "2023-12-01",
+   "params": {
+    "lookback": 30
+   }
+  },
+  {
+   "test_from": "2024-06-01",
+   "params": {
+    "lookback": 180
+   }
+  },
+  {
+   "test_from": "2024-12-01",
+   "params": {
+    "lookback": 30
+   }
+  },
+  {
+   "test_from": "2025-06-01",
+   "params": {
+    "lookback": 60
+   }
+  },
+  {
+   "test_from": "2025-12-01",
+   "params": {
+    "lookback": 60
+   }
+  },
+  {
+   "test_from": "2026-06-01",
+   "params": {
+    "lookback": 60
+   }
+  },
+  {
+   "test_from": "2026-12-01",
+   "params": {
+    "lookback": 14
+   }
+  }
+ ],
+ "trend_voltarget": [
+  {
+   "test_from": "2019-06-01",
+   "params": {
+    "slow": 50,
+    "vol_n": 60,
+    "target": 0.5
+   }
+  },
+  {
+   "test_from": "2019-12-01",
+   "params": {
+    "slow": 50,
+    "vol_n": 20,
+    "target": 0.3
+   }
+  },
+  {
+   "test_from": "2020-06-01",
+   "params": {
+    "slow": 50,
+    "vol_n": 20,
+    "target": 0.3
+   }
+  },
+  {
+   "test_from": "2020-12-01",
+   "params": {
+    "slow": 50,
+    "vol_n": 20,
+    "target": 0.3
+   }
+  },
+  {
+   "test_from": "2021-06-01",
+   "params": {
+    "slow": 50,
+    "vol_n": 20,
+    "target": 0.8
+   }
+  },
+  {
+   "test_from": "2021-12-01",
+   "params": {
+    "slow": 50,
+    "vol_n": 20,
+    "target": 0.8
+   }
+  },
+  {
+   "test_from": "2022-06-01",
+   "params": {
+    "slow": 50,
+    "vol_n": 60,
+    "target": 0.3
+   }
+  },
+  {
+   "test_from": "2022-12-01",
+   "params": {
+    "slow": 100,
+    "vol_n": 20,
+    "target": 0.8
+   }
+  },
+  {
+   "test_from": "2023-06-01",
+   "params": {
+    "slow": 100,
+    "vol_n": 60,
+    "target": 0.3
+   }
+  },
+  {
+   "test_from": "2023-12-01",
+   "params": {
+    "slow": 200,
+    "vol_n": 60,
+    "target": 0.3
+   }
+  },
+  {
+   "test_from": "2024-06-01",
+   "params": {
+    "slow": 200,
+    "vol_n": 60,
+    "target": 0.3
+   }
+  },
+  {
+   "test_from": "2024-12-01",
+   "params": {
+    "slow": 50,
+    "vol_n": 60,
+    "target": 0.3
+   }
+  },
+  {
+   "test_from": "2025-06-01",
+   "params": {
+    "slow": 50,
+    "vol_n": 60,
+    "target": 0.3
+   }
+  },
+  {
+   "test_from": "2025-12-01",
+   "params": {
+    "slow": 50,
+    "vol_n": 60,
+    "target": 0.5
+   }
+  },
+  {
+   "test_from": "2026-06-01",
+   "params": {
+    "slow": 50,
+    "vol_n": 60,
+    "target": 0.5
+   }
+  },
+  {
+   "test_from": "2026-12-01",
+   "params": {
+    "slow": 50,
+    "vol_n": 20,
+    "target": 0.3
+   }
+  }
+ ],
+ "rsi_reversion": [
+  {
+   "test_from": "2019-06-01",
+   "params": {
+    "n": 14,
+    "low": 30,
+    "high": 70
+   }
+  },
+  {
+   "test_from": "2019-12-01",
+   "params": {
+    "n": 14,
+    "low": 30,
+    "high": 50
+   }
+  },
+  {
+   "test_from": "2020-06-01",
+   "params": {
+    "n": 14,
+    "low": 25,
+    "high": 60
+   }
+  },
+  {
+   "test_from": "2020-12-01",
+   "params": {
+    "n": 14,
+    "low": 25,
+    "high": 60
+   }
+  },
+  {
+   "test_from": "2021-06-01",
+   "params": {
+    "n": 14,
+    "low": 20,
+    "high": 70
+   }
+  },
+  {
+   "test_from": "2021-12-01",
+   "params": {
+    "n": 14,
+    "low": 25,
+    "high": 70
+   }
+  },
+  {
+   "test_from": "2022-06-01",
+   "params": {
+    "n": 14,
+    "low": 20,
+    "high": 60
+   }
+  },
+  {
+   "test_from": "2022-12-01",
+   "params": {
+    "n": 14,
+    "low": 20,
+    "high": 60
+   }
+  },
+  {
+   "test_from": "2023-06-01",
+   "params": {
+    "n": 14,
+    "low": 20,
+    "high": 60
+   }
+  },
+  {
+   "test_from": "2023-12-01",
+   "params": {
+    "n": 14,
+    "low": 20,
+    "high": 60
+   }
+  },
+  {
+   "test_from": "2024-06-01",
+   "params": {
+    "n": 7,
+    "low": 30,
+    "high": 60
+   }
+  },
+  {
+   "test_from": "2024-12-01",
+   "params": {
+    "n": 7,
+    "low": 30,
+    "high": 60
+   }
+  },
+  {
+   "test_from": "2025-06-01",
+   "params": {
+    "n": 14,
+    "low": 35,
+    "high": 50
+   }
+  },
+  {
+   "test_from": "2025-12-01",
+   "params": {
+    "n": 7,
+    "low": 30,
+    "high": 50
+   }
+  },
+  {
+   "test_from": "2026-06-01",
+   "params": {
+    "n": 14,
+    "low": 20,
+    "high": 50
+   }
+  },
+  {
+   "test_from": "2026-12-01",
+   "params": {
+    "n": 14,
+    "low": 20,
+    "high": 50
+   }
+  }
+ ],
+ "bollinger_reversion": [
+  {
+   "test_from": "2019-06-01",
+   "params": {
+    "n": 10,
+    "k": 2.0
+   }
+  },
+  {
+   "test_from": "2019-12-01",
+   "params": {
+    "n": 40,
+    "k": 1.5
+   }
+  },
+  {
+   "test_from": "2020-06-01",
+   "params": {
+    "n": 10,
+    "k": 1.5
+   }
+  },
+  {
+   "test_from": "2020-12-01",
+   "params": {
+    "n": 10,
+    "k": 1.5
+   }
+  },
+  {
+   "test_from": "2021-06-01",
+   "params": {
+    "n": 10,
+    "k": 1.5
+   }
+  },
+  {
+   "test_from": "2021-12-01",
+   "params": {
+    "n": 10,
+    "k": 1.5
+   }
+  },
+  {
+   "test_from": "2022-06-01",
+   "params": {
+    "n": 10,
+    "k": 2.5
+   }
+  },
+  {
+   "test_from": "2022-12-01",
+   "params": {
+    "n": 20,
+    "k": 2.5
+   }
+  },
+  {
+   "test_from": "2023-06-01",
+   "params": {
+    "n": 20,
+    "k": 2.5
+   }
+  },
+  {
+   "test_from": "2023-12-01",
+   "params": {
+    "n": 20,
+    "k": 2.5
+   }
+  },
+  {
+   "test_from": "2024-06-01",
+   "params": {
+    "n": 40,
+    "k": 2.0
+   }
+  },
+  {
+   "test_from": "2024-12-01",
+   "params": {
+    "n": 40,
+    "k": 2.0
+   }
+  },
+  {
+   "test_from": "2025-06-01",
+   "params": {
+    "n": 10,
+    "k": 1.5
+   }
+  },
+  {
+   "test_from": "2025-12-01",
+   "params": {
+    "n": 40,
+    "k": 2.5
+   }
+  },
+  {
+   "test_from": "2026-06-01",
+   "params": {
+    "n": 10,
+    "k": 2.5
+   }
+  },
+  {
+   "test_from": "2026-12-01",
+   "params": {
+    "n": 10,
+    "k": 2.5
+   }
+  }
+ ],
+ "range_rebalance": [
+  {
+   "test_from": "2019-06-01",
+   "params": {
+    "n": 40
+   }
+  },
+  {
+   "test_from": "2019-12-01",
+   "params": {
+    "n": 40
+   }
+  },
+  {
+   "test_from": "2020-06-01",
+   "params": {
+    "n": 100
+   }
+  },
+  {
+   "test_from": "2020-12-01",
+   "params": {
+    "n": 100
+   }
+  },
+  {
+   "test_from": "2021-06-01",
+   "params": {
+    "n": 100
+   }
+  },
+  {
+   "test_from": "2021-12-01",
+   "params": {
+    "n": 100
+   }
+  },
+  {
+   "test_from": "2022-06-01",
+   "params": {
+    "n": 100
+   }
+  },
+  {
+   "test_from": "2022-12-01",
+   "params": {
+    "n": 20
+   }
+  },
+  {
+   "test_from": "2023-06-01",
+   "params": {
+    "n": 100
+   }
+  },
+  {
+   "test_from": "2023-12-01",
+   "params": {
+    "n": 100
+   }
+  },
+  {
+   "test_from": "2024-06-01",
+   "params": {
+    "n": 60
+   }
+  },
+  {
+   "test_from": "2024-12-01",
+   "params": {
+    "n": 100
+   }
+  },
+  {
+   "test_from": "2025-06-01",
+   "params": {
+    "n": 10
+   }
+  },
+  {
+   "test_from": "2025-12-01",
+   "params": {
+    "n": 10
+   }
+  },
+  {
+   "test_from": "2026-06-01",
+   "params": {
+    "n": 100
+   }
+  },
+  {
+   "test_from": "2026-12-01",
+   "params": {
+    "n": 100
+   }
+  }
+ ]
+}

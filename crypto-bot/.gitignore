@@ -1,0 +1,6 @@
+data/*.csv
+paper_state/
+__pycache__/
+.pytest_cache/
+.env
+reports/equity_*.csv

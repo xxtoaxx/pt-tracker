@@ -1,0 +1,96 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from bot import backtest as bt
+from bot import paper
+from bot.strategies import registry
+from bot.validate import windows
+
+
+def make_df(n=600, seed=1):
+    rng = np.random.default_rng(seed)
+    close = 1e6 * np.exp(np.cumsum(rng.normal(0.0005, 0.03, n)))
+    idx = pd.date_range("2020-01-01", periods=n, freq="D", tz="UTC")
+    high = close * (1 + rng.uniform(0, 0.02, n))
+    low = close * (1 - rng.uniform(0, 0.02, n))
+    return pd.DataFrame({"open": close, "high": high, "low": low, "close": close,
+                         "volume": 1.0}, index=idx)
+
+
+@pytest.mark.parametrize("spec", registry(), ids=lambda s: s.name)
+def test_no_lookahead(spec):
+    """足 t までのデータが同じなら、t 以降をどう書き換えても pos[t] は変わらない。"""
+    df = make_df()
+    t = 400
+    p = spec.params()[0]
+    a = spec.fn(df, **p).astype(float)
+    df2 = df.copy()
+    df2.iloc[t + 1:, :4] *= 3.0  # 未来だけ改変
+    b = spec.fn(df2, **p).astype(float)
+    np.testing.assert_allclose(a.iloc[: t + 1].fillna(-1), b.iloc[: t + 1].fillna(-1))
+
+
+def test_positions_in_range():
+    df = make_df()
+    for spec in registry():
+        for p in spec.params()[:3]:
+            pos = spec.fn(df, **p).astype(float).fillna(0)
+            assert pos.between(0, 1).all(), spec.name
+
+
+def test_buy_hold_matches_price_minus_entry_cost():
+    df = make_df()
+    fee, slip = 0.001, 0.0005
+    res = bt.run(df, pd.Series(1.0, index=df.index), fee, slip)
+    # 初回の足でコスト控除、その後は価格に完全連動
+    expected = (1 - (fee + slip)) * df["close"].iloc[-1] / df["close"].iloc[0]
+    assert res.equity.iloc[-1] == pytest.approx(expected, rel=1e-9)
+
+
+def test_position_applies_next_bar():
+    df = make_df(10)
+    pos = pd.Series(0.0, index=df.index)
+    pos.iloc[5] = 1.0  # 足5の確定時に買い、足6で手仕舞い
+    res = bt.run(df, pos, 0.0, 0.0)
+    r = df["close"].pct_change()
+    assert res.returns.iloc[5] == 0.0
+    assert res.returns.iloc[6] == pytest.approx(r.iloc[6])
+    assert res.returns.iloc[7] == 0.0
+
+
+def test_cost_proportional_to_turnover():
+    df = make_df(10)
+    pos = pd.Series([0, 1, 0, 0.5, 0.5, 0, 0, 0, 0, 0], index=df.index, dtype=float)
+    res = bt.run(df, pos, 0.01, 0.0)
+    assert res.fees == pytest.approx((1 + 1 + 0.5 + 0.5) * 0.01)
+
+
+def test_dca_invests_everything():
+    df = make_df(70)
+    res = bt.run_dca(df, 7, 0.0, 0.0)
+    assert res.turnover.sum() == pytest.approx(1.0)
+
+
+def test_walkforward_windows_disjoint():
+    idx = pd.date_range("2017-01-01", "2024-01-01", freq="D", tz="UTC")
+    ws = list(windows(idx, 2, 6))
+    for (tr0, te0, te1), nxt in zip(ws, ws[1:]):
+        assert tr0 < te0 < te1
+        assert te1 == nxt[1]  # テスト区間は連続・非重複
+    assert ws[0][1] == idx[0] + pd.DateOffset(years=2)
+
+
+def test_paper_rebalance(tmp_path, monkeypatch):
+    monkeypatch.setattr(paper, "STATE_ROOT", tmp_path)
+    acct = paper.PaperAccount("t", 1_000_000)
+    t = acct.rebalance(0.5, bid=99.0, ask=101.0, mid=100.0, fee=0.001,
+                       min_change=0.05, min_order_coin=0.0)
+    assert t["side"] == "buy"
+    assert acct.s["jpy"] == pytest.approx(500_000)
+    assert acct.s["coin"] == pytest.approx(500_000 * 0.999 / 101)
+    # 差が閾値未満なら売買しない
+    assert acct.rebalance(0.52, 99, 101, 100, 0.001, 0.05, 0.0) is None
+    t = acct.rebalance(0.0, 99, 101, 100, 0.001, 0.05, 0.0)
+    assert t["side"] == "sell" and acct.s["coin"] == 0
+    assert (tmp_path / "t" / "trades.csv").exists()
