@@ -144,3 +144,32 @@ def test_stop_checked_before_target_same_bar():
         et.signals = orig
     assert len(t) == 1 and t["reason"].iloc[0] == "stop"
     assert t["r_gross"].iloc[0] == pytest.approx(-1.0)
+
+
+# ---------------- mtf_dow ----------------
+from bot import mtf_dow as md
+
+
+def _df15(n=6000, seed=3):
+    rng = np.random.default_rng(seed)
+    close = 1e6 * np.exp(np.cumsum(rng.normal(0, 0.003, n)))
+    idx = pd.date_range("2025-01-01", periods=n, freq="15min", tz="UTC")
+    o = np.r_[close[0], close[:-1]]
+    return pd.DataFrame({"open": o, "high": np.maximum(o, close) * 1.001,
+                         "low": np.minimum(o, close) * 0.999, "close": close,
+                         "volume": 1.0}, index=idx)
+
+
+def test_mtf_build_no_lookahead():
+    df = _df15()
+    t = 4000
+    a = md.build(df, md.Params())
+    df2 = df.copy()
+    df2.iloc[t + 1:, :4] *= 1.5
+    b = md.build(df2, md.Params())
+    pd.testing.assert_frame_equal(a.iloc[: t + 1], b.iloc[: t + 1])
+
+
+def test_mtf_backtest_runs():
+    t = md.backtest(_df15(), md.Params(fee=0, slip=0))
+    assert len(t) > 0 and (t["risk_pct"] > 0).all()
