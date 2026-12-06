@@ -178,7 +178,7 @@ def summarize(t: pd.DataFrame, risk_per_trade: float = 0.01) -> dict:
     rg, rn = t["r_gross"], t["r_net"]
     wins = rn[rn > 0]
     losses = rn[rn <= 0]
-    eq = np.cumprod(1 + risk_per_trade * rn.clip(lower=-5))
+    eq = np.cumprod(1 + risk_per_trade * rn.clip(lower=-5).to_numpy())
     dd = (eq / np.maximum.accumulate(eq) - 1).min()
     avg_w, avg_l = wins.mean() if len(wins) else 0, losses.mean() if len(losses) else 0
     return {
