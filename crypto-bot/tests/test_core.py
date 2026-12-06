@@ -94,3 +94,53 @@ def test_paper_rebalance(tmp_path, monkeypatch):
     t = acct.rebalance(0.0, 99, 101, 100, 0.001, 0.05, 0.0)
     assert t["side"] == "sell" and acct.s["coin"] == 0
     assert (tmp_path / "t" / "trades.csv").exists()
+
+
+# ---------------- ema_touch ----------------
+from bot import ema_touch as et
+
+
+def _bars(rows):
+    idx = pd.date_range("2025-01-01", periods=len(rows), freq="15min", tz="UTC")
+    return pd.DataFrame(rows, columns=["open", "high", "low", "close"], index=idx).assign(volume=1.0)
+
+
+def test_ema_touch_signals_no_lookahead():
+    df = make_df(800)
+    t = 600
+    a = et.signals(df, 20, "any4")
+    df2 = df.copy()
+    df2.iloc[t + 1:, :4] *= 0.5
+    b = et.signals(df2, 20, "any4")
+    for x, y in zip(a, b):
+        np.testing.assert_array_equal(x[: t + 1], y[: t + 1])
+
+
+def test_pinbar_and_engulfing_shapes():
+    df = _bars([[100, 101, 99, 99.5],     # 陰線
+                [99.4, 100.1, 95, 100],    # 下ヒゲ長いピンバー（陽線）
+                [101, 101.5, 98, 98.5],    # 陰線
+                [98.4, 102, 98, 101.5]])   # 陽線包み足
+    assert et.pattern_mask(df, "pinbar", "long").tolist() == [False, True, False, False]
+    assert et.pattern_mask(df, "engulfing", "long").tolist()[3]
+    # ショート用は反転: 上ヒゲの長い足をピンバーと判定
+    df_s = _bars([[100, 105, 99.9, 100.6]])
+    assert et.pattern_mask(df_s, "pinbar", "short").iloc[0]
+
+
+def test_stop_checked_before_target_same_bar():
+    # 手動でトレードを作る: エントリー後の足が SL と TP の両方に届く → 損切り扱い
+    rows = [[100, 100, 100, 100]] * 30
+    df = _bars(rows)
+    p = et.Params(pattern="none", swing=5, exit="rr1", fee=0, slip=0)
+    ls = np.zeros(len(df), bool); ls[10] = True
+    df.iloc[6, df.columns.get_loc("low")] = 98      # 直近安値 = SL 98
+    df.iloc[12, [0, 1, 2, 3]] = [100, 103, 97, 100]  # 同一足で TP(102) と SL(98) に到達
+    orig = et.signals
+    et.signals = lambda *a, **k: (ls.copy(), np.zeros(len(df), bool))
+    try:
+        t = et.backtest(df, p)
+    finally:
+        et.signals = orig
+    assert len(t) == 1 and t["reason"].iloc[0] == "stop"
+    assert t["r_gross"].iloc[0] == pytest.approx(-1.0)
