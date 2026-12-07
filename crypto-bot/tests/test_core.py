@@ -173,3 +173,38 @@ def test_mtf_build_no_lookahead():
 def test_mtf_backtest_runs():
     t = md.backtest(_df15(), md.Params(fee=0, slip=0))
     assert len(t) > 0 and (t["risk_pct"] > 0).all()
+
+
+# ---------------- candle_lab ----------------
+from bot import candle_lab as cl
+
+
+def _ohlc(rows):
+    idx = pd.date_range("2020-01-01", periods=len(rows), freq="D")
+    return pd.DataFrame(rows, columns=["open", "high", "low", "close"], index=idx)
+
+
+def test_phb_1bar_fills_at_prev_high_or_gap_open():
+    df = _ohlc([[100, 101, 99, 100],
+                [100, 103, 99.5, 102],    # 前足高値101を上抜け → 101で約定、終値102
+                [105, 106, 104, 104.5]])  # 窓開けで103超え → 始値105で約定
+    r, held, tr = cl.simulate(df, "phb_1bar", "D", False, 0.0)
+    assert tr[0] == pytest.approx(102 / 101 - 1)
+    assert tr[1] == pytest.approx(104.5 / 105 - 1)
+
+
+def test_phb_trail_exits_at_prev_low():
+    df = _ohlc([[100, 101, 99, 100],
+                [100, 102, 99.5, 101.5],   # 101で買い
+                [101.5, 103, 100.5, 102.5],
+                [102, 102.2, 99, 99.5]])   # 前足安値100.5割れ → 100.5で手仕舞い
+    r, held, tr = cl.simulate(df, "phb_trail", "D", False, 0.0)
+    assert len(tr) == 1 and tr[0] == pytest.approx(100.5 / 101 - 1)
+    eq = np.prod(1 + r[1:])
+    assert eq == pytest.approx(100.5 / 101)
+
+
+def test_bh_equals_price_ratio():
+    df = _ohlc([[100, 101, 99, 100], [100, 102, 99, 110], [110, 111, 100, 105]])
+    r, held, tr = cl.simulate(df, "BH", "D", False, 0.0)
+    assert np.prod(1 + r[1:]) == pytest.approx(1.05)
