@@ -5,3 +5,4 @@ __pycache__/
 .env
 reports/equity_*.csv
 data/stocks/
+data/ff/
