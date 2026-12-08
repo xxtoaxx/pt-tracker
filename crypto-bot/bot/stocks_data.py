@@ -62,7 +62,7 @@ def load(symbol: str, refresh: bool = False, start: str = "1990-01-01") -> pd.Da
 def resample(df: pd.DataFrame, tf: str) -> pd.DataFrame:
     if tf == "D":
         return df
-    rule = {"W": "W-FRI", "M": "ME"}[tf]
+    rule = {"W": "W-FRI", "M": "ME", "Y": "YE"}[tf]
     out = df.resample(rule).agg({"open": "first", "high": "max", "low": "min",
                                  "close": "last", "volume": "sum"})
     return out.dropna(subset=["open"])

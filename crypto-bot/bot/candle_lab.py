@@ -31,8 +31,8 @@ import pandas as pd
 
 from . import stocks_data as sd
 
-ANN = {"D": 252, "W": 52, "M": 12}
-SMA_N = {"D": 200, "W": 40, "M": 10}
+ANN = {"D": 252, "W": 52, "M": 12, "Y": 1}
+SMA_N = {"D": 200, "W": 40, "M": 10, "Y": 1}
 REPORT = Path(__file__).resolve().parent.parent / "reports" / "candle_lab"
 
 
@@ -317,7 +317,7 @@ def simulate_precise(daily: pd.DataFrame, tf: str, system: str, trend: bool, cos
     per = sd.resample(daily, tf)
     sma = per["close"].rolling(SMA_N[tf]).mean()
     # 各日付が属する期間の終端ラベル
-    pid = daily.index.to_series().dt.to_period({"W": "W-FRI", "M": "M"}[tf]).dt.end_time.dt.normalize()
+    pid = daily.index.to_series().dt.to_period({"W": "W-FRI", "M": "M", "Y": "Y"}[tf]).dt.end_time.dt.normalize()
     per_end = per.index.normalize()
     pos_of = {p: i for i, p in enumerate(per_end)}
     idx = np.array([pos_of.get(p, -1) for p in pid])
