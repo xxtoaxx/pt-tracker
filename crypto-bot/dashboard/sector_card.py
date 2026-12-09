@@ -96,7 +96,8 @@ def fetch_daily(tickers: list[str]) -> pd.DataFrame:
 
 # ---------------------------------------------------------------- HTML
 def pct(x: float) -> str:
-    return f"{x * 100:+.1f}%"
+    v = round(x * 100, 1)
+    return f"{v + 0.0:+.1f}%" if v else "±0.0%"
 
 
 def gm(g: str) -> str:
@@ -137,16 +138,31 @@ def render(reg: Region, asof: pd.Timestamp, df: pd.DataFrame, bench_m: float,
     rows.append(f"<tr><td class='nm'>（くらべる: {reg.bench_name}）</td>"
                 f"<td class='num'>{pct(bench_m)}</td><td class='num'></td><td class='num'></td></tr>")
 
-    more = ("毎月末に「12か月前→1か月前」の上昇率で業種を並べ、上位3つを示します（業種モメンタム、"
-            "Moskowitz &amp; Grinblatt 1999）。直近1か月を外すのは、短期では反転しやすいため。<br>"
-            "参考: 米国49業種の上位5業種を毎月入れ替えた場合（Ken French Data Library、コスト込みの試算）"
-            "1928〜2026年 年率約15.6%（市場全体 約9.6%）、2000〜2026年 約13.0%（約8.5%）。"
-            "ただし最大下落は約−70%と市場並みに深く、上位の入れ替えで売買と税金が発生します。"
-            "過去の成績は将来を保証しません。<br>" + reg.source)
+    how = ("<p class='say'>📘 <b>どうやって選ぶ？</b> 毎月末に、各業種の"
+           "「<b>1年前から1か月前まで</b>」の上がり方をくらべて、大きい順に3つ。"
+           "上がっている業種は、その後もしばらく上がりやすい（＝勢いが続く）という性質を使います。"
+           "直近1か月は、短期では逆に動きやすいので外します。</p>")
+
+    more = ("<b>手法のしくみ（業種モメンタム）</b><br>"
+            "① 毎月末、各業種の『12か月前の終値 → 1か月前の終値』の上昇率を出す（配当込み）<br>"
+            "② 大きい順に並べ、上位3業種を「強い業種」とする<br>"
+            "③ 使い方の例: 上位3業種に同じ金額ずつ投資し、翌月末にもう一度並べ直して、"
+            "上位から外れた業種を入れ替える<br><br>"
+            "<b>なぜ効くと言われる？</b> 業績の良い知らせが株価に少しずつ織り込まれる、"
+            "投資家が流行りに遅れて乗る、などで「勢い」が数か月続きやすいため"
+            "（Moskowitz &amp; Grinblatt 1999 ほか）。<br><br>"
+            "<b>過去の成績（参考）</b> 米国49業種で上位5業種を毎月入れ替えた試算"
+            "（Ken French Data Library、売買コスト込み）: 1928〜2026年 年率約15.6%"
+            "（市場全体 約9.6%）、2000〜2026年 約13.0%（約8.5%）。<br><br>"
+            "<b>弱点</b> ・暴落時は一緒に大きく下がる（最大下落 約−70%、市場並み）"
+            "・相場の流れが急に変わると、強かった業種が一気に崩れる（2009年など）"
+            "・入れ替えのたびに売買手数料と税金がかかる"
+            "・ニュースを見て1回だけ買うつまみ食いでは、同じ成績は期待できない。"
+            "過去の成績は将来を保証しません。<br><br>" + reg.source)
 
     body = (f"<section class='card wide' id='secmom-{reg.key}'><h3><span class='emo'>🏆</span>{reg.title}</h3>"
             f"<div class='big'><b class='mid'>{'・'.join(top['name'])}</b>{badge}</div>"
-            f"<p class='say'>{say}</p>"
+            f"<p class='say'>{say}</p>{how}"
             f"<div class='legend'><span>{gm('g1')}攻め</span><span>{gm('g2')}守り</span>"
             f"<span>{gm('g3')}金利</span><span>{gm('g4')}ハイテク</span></div>"
             f"<div class='tw'><table class='fl'>{''.join(rows)}</table></div>"
