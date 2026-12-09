@@ -43,6 +43,8 @@ def load(symbol: str, refresh: bool = False, start: str = "1990-01-01") -> pd.Da
                          headers=_headers(), timeout=60)
         if r.status_code == 200:
             break
+        if r.status_code == 429:  # 時間あたり上限: リトライせず即終了（枠を浪費しない）
+            raise RuntimeError(f"{symbol}: Tiingo rate limit (429). 1時間後に再実行してください")
         last_err = f"{r.status_code} {r.text[:200]}"
         time.sleep(5 * (i + 1))
     else:

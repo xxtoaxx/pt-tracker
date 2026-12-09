@@ -70,3 +70,21 @@ python -m bot.paper --loop --interval 600
 1. `trend_voltarget` と `tsmom` を並行でペーパー運用（最低3〜6ヶ月）
 2. ペーパー成績がバックテストの想定レンジ内に収まるか確認
 3. その後に実発注モジュール（bitbank 認証API、発注失敗・部分約定・残高差異の処理）を追加
+
+## 業種モメンタム・スクリーナー（米国セクターETF）
+
+毎月末、11のセクターETF（XLK, XLF, XLV, XLE, XLI, XLY, XLP, XLU, XLB, XLRE, XLC）を
+「過去12ヶ月リターン（直近1ヶ月を除く）」で順位付けし、上位2〜3業種を等金額で保有する。
+
+```bash
+python -m bot.sector_mom                    # 最新の確定月末で上位3業種
+python -m bot.sector_mom --top 2
+python -m bot.sector_mom --hold XLK XLE     # 今の保有との差分（売り/買い/継続）
+python -m bot.sector_mom --backtest         # ETFでの実績（1999年〜）
+```
+
+- データ: Tiingo（無料枠は1時間あたりのリクエスト上限あり。超えたらキャッシュを使用）
+- 判定日: 月末の確定値。翌月の最初の取引日に入れ替える想定
+- 根拠: 100年データ検証（`bot/beat_bh.py`）で、業種の粒度・上位数を変えた9通り全てが
+  1928年以降の4期間すべてでガチホを上回った（2000年以降の上乗せ 年+2〜4%pt）
+- 注意: 新NISAでは入れ替えのたびに非課税枠を消費。課税口座では売却益に約20%課税

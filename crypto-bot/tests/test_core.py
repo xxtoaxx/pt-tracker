@@ -208,3 +208,36 @@ def test_bh_equals_price_ratio():
     df = _ohlc([[100, 101, 99, 100], [100, 102, 99, 110], [110, 111, 100, 105]])
     r, held, tr = cl.simulate(df, "BH", "D", False, 0.0)
     assert np.prod(1 + r[1:]) == pytest.approx(1.05)
+
+
+# ---------------- sector_mom ----------------
+from bot import sector_mom as sm
+
+
+def _sector_px(n_months=30):
+    idx = pd.bdate_range("2020-01-01", periods=n_months * 21)
+    syms = list(sm.SECTORS) + [sm.BENCH]
+    # 業種ごとに一定の上昇率（XLK が最強、XLU が最弱）
+    drift = {s: 0.0002 * i for i, s in enumerate(reversed(syms))}
+    drift["XLK"] = 0.003
+    return pd.DataFrame({s: 100 * np.exp(np.arange(len(idx)) * drift[s]) for s in syms}, index=idx)
+
+
+def test_sector_ranking_top_is_strongest():
+    asof, df = sm.ranking(_sector_px(), top=3)
+    assert df.index[0] == "XLK"
+    assert (df["判定"] == "買い").sum() == 3
+    assert df["12-1ヶ月"].is_monotonic_decreasing
+
+
+def test_sector_momentum_skips_last_month():
+    pm = _sector_px().resample("ME").last()
+    mom = sm.momentum(pm)
+    i = len(pm) - 1
+    assert mom.iloc[i]["XLK"] == pytest.approx(pm.iloc[i - 1]["XLK"] / pm.iloc[i - 12]["XLK"] - 1)
+
+
+def test_sector_backtest_holds_top_only():
+    bt = sm.backtest(_sector_px(), top=2)
+    assert len(bt) > 0
+    assert all(p.split(",")[0] == "XLK" for p in bt.picks)
