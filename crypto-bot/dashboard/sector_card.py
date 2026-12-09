@@ -5,7 +5,7 @@
   直近1か月を除くのは、短期の行き過ぎ（反転しやすい）を避けるため。
 
 使い方:
-  pip install yfinance pandas
+  pip install pandas requests openpyxl
   python -m dashboard.sector_card --index path/to/index.html          # 2枚を挿入（何度実行しても1枚ずつ）
   python -m dashboard.sector_card --index index.html --out new.html  # 別ファイルに出力
   python -m dashboard.sector_card --print                             # ランキングだけ表示
@@ -50,15 +50,24 @@ class Region:
     card_no: str      # 直後に挿入する既存カードの data-card
     title: str
     source: str
+    bt: str = ""
 
 
 REGIONS = {
     "jp": Region("jp", JP, "1306.T", "TOPIX", "1",
                  "日本株、過去1年で強い業種は？",
-                 "TOPIX-17業種ETF（NEXT FUNDS 1617〜1633）と TOPIX ETF（1306）の配当込み月末終値。出典: Yahoo Finance。"),
+                 "NEXT FUNDS TOPIX-17業種ETF（1617〜1633）と TOPIX ETF（1306）の「分配金再投資 基準価額」の月末値。出典: 野村アセットマネジメント（公式）。",
+                 "<b>日本での過去の成績</b> 同じルールを NEXT FUNDS 17業種で試算（2009/4〜2026/11、売買コスト込み、公式データ）: "
+                 "上位3業種 年率+7.8%（最大下落 −36%）、TOPIX 年率+11.9%（−24%）。"
+                 "<b>日本ではこのルールは指数に負けてきました</b>（日本株は勢いが続きにくいことが知られています）。"
+                 "ランキングは「いま強い業種を知る」目安として見てください。"),
     "us": Region("us", US, "SPY", "S&amp;P500", "2",
                  "米国株、過去1年で強い業種は？",
-                 "Select Sector SPDR 11業種ETF と SPY の配当込み月末終値。出典: Yahoo Finance。"),
+                 "Select Sector SPDR 11業種ETF と SPY の基準価額（NAV）に分配金を再投資して計算した月末値。出典: State Street Global Advisors（公式）。",
+                 "<b>米国での過去の成績</b> SPDR業種ETFで試算（2005〜2026/11、売買コスト込み、公式データ）: "
+                 "上位3業種 年率+10.5%（最大下落 −43%）、S&amp;P500 年率+10.5%（−51%）。2015年以降は +12.6% 対 +13.1%。"
+                 "ETFの範囲では指数とほぼ互角で、下げはやや浅め。もっと細かい米国49業種・1928年〜の研究データでは"
+                 "年率約15.6%（市場全体 約9.6%、Ken French Data Library）。"),
 }
 
 
@@ -77,7 +86,7 @@ def rank(pm: pd.DataFrame, reg: Region, top: int = 3) -> tuple[pd.Timestamp, pd.
     m121 = pm.iloc[-2] / pm.iloc[-13] - 1
     r12 = last / pm.iloc[-13] - 1
     r1 = last / pm.iloc[-2] - 1
-    syms = [s for s in reg.sectors if pd.notna(m121.get(s))]
+    syms = [s for s in reg.sectors if s in pm.columns and pd.notna(m121.get(s))]
     df = pd.DataFrame({"m121": m121[syms], "r12": r12[syms], "r1": r1[syms]})
     df = df.sort_values("m121", ascending=False)
     df["name"] = [reg.sectors[s][0] for s in df.index]
@@ -85,13 +94,6 @@ def rank(pm: pd.DataFrame, reg: Region, top: int = 3) -> tuple[pd.Timestamp, pd.
     df["rank"] = range(1, len(df) + 1)
     df["top"] = df["rank"] <= top
     return pm.index[-1], df, float(m121[reg.bench])
-
-
-def fetch_daily(tickers: list[str]) -> pd.DataFrame:
-    import yfinance as yf  # 生成側の環境で使う
-    d = yf.download(tickers, period="3y", interval="1d", auto_adjust=True,
-                    progress=False, group_by="column")["Close"]
-    return d.dropna(how="all")
 
 
 # ---------------------------------------------------------------- HTML
@@ -105,7 +107,7 @@ def gm(g: str) -> str:
 
 
 def render(reg: Region, asof: pd.Timestamp, df: pd.DataFrame, bench_m: float,
-           today: dt.date | None = None) -> str:
+           today: dt.date | None = None, missing: list[str] | None = None) -> str:
     today = today or dt.date.today()
     top = df[df["top"]]
     medals = ["🥇", "🥈", "🥉"]
@@ -123,6 +125,8 @@ def render(reg: Region, asof: pd.Timestamp, df: pd.DataFrame, bench_m: float,
     say = (f"{asof.year}年{asof.month}月末で、1年前から1か月前までの上がり方が大きい業種は "
            f"<b>{names}</b>。<br>{reg.bench_name}（{pct(bench_m)}）より強いのは "
            f"{len(df)}業種中 <b>{beat}業種</b>。次の入れ替えは {nxt}月末。")
+    if missing:
+        say += "<br>※ 公式データを取得できず除外: " + "、".join(reg.sectors[t][0] for t in missing if t in reg.sectors)
     if (top["r1"] < -0.05).any():
         weak = "、".join(top[top["r1"] < -0.05]["name"])
         say += f"<br>⚠️ {weak} は直近1か月で大きく下げています（勢いの衰えに注意）。"
@@ -151,10 +155,8 @@ def render(reg: Region, asof: pd.Timestamp, df: pd.DataFrame, bench_m: float,
             "<b>なぜ効くと言われる？</b> 業績の良い知らせが株価に少しずつ織り込まれる、"
             "投資家が流行りに遅れて乗る、などで「勢い」が数か月続きやすいため"
             "（Moskowitz &amp; Grinblatt 1999 ほか）。<br><br>"
-            "<b>過去の成績（参考）</b> 米国49業種で上位5業種を毎月入れ替えた試算"
-            "（Ken French Data Library、売買コスト込み）: 1928〜2026年 年率約15.6%"
-            "（市場全体 約9.6%）、2000〜2026年 約13.0%（約8.5%）。<br><br>"
-            "<b>弱点</b> ・暴落時は一緒に大きく下がる（最大下落 約−70%、市場並み）"
+            + reg.bt + "<br><br>"
+            "<b>弱点</b> ・暴落時は一緒に大きく下がる"
             "・相場の流れが急に変わると、強かった業種が一気に崩れる（2009年など）"
             "・入れ替えのたびに売買手数料と税金がかかる"
             "・ニュースを見て1回だけ買うつまみ食いでは、同じ成績は期待できない。"
@@ -199,15 +201,18 @@ def main() -> None:
     ap.add_argument("--print", action="store_true")
     ap.add_argument("--top", type=int, default=3)
     a = ap.parse_args()
+    from . import official_data as od
     cards = {}
     for reg in REGIONS.values():
-        daily = fetch_daily(list(reg.sectors) + [reg.bench])
+        daily, failed = od.load(reg.key, list(reg.sectors) + [reg.bench])
+        if reg.bench in failed:
+            raise RuntimeError(f"比較対象 {reg.bench} を取得できませんでした")
         pm = month_end(daily)
         asof, df, bm = rank(pm, reg, a.top)
         if a.print or not a.index:
             print(f"== {reg.key.upper()} {asof.date()}  ({reg.bench_name} {pct(bm)})")
             print(df[["rank", "name", "m121", "r12", "r1"]].to_string())
-        cards[reg.key] = render(reg, asof, df, bm)
+        cards[reg.key] = render(reg, asof, df, bm, missing=failed)
     if a.index:
         page = open(a.index, encoding="utf-8").read()
         for k, c in cards.items():

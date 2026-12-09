@@ -6,3 +6,4 @@ __pycache__/
 reports/equity_*.csv
 data/stocks/
 data/ff/
+data/official/

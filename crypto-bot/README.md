@@ -94,10 +94,14 @@ python -m bot.sector_mom --backtest         # ETFでの実績（1999年〜）
 `dashboard/sector_card.py` は「市場の温度ダッシュボード」の index.html に、業種モメンタム（12-1）の上位3業種カードを差し込む。
 
 ```bash
-pip install yfinance pandas
+pip install pandas requests openpyxl
+python -m dashboard.sector_card --print                       # ランキングだけ
 python -m dashboard.sector_card --index /path/to/mkt-f0d094b300/index.html
+python -m dashboard.sector_backtest                           # 公式データで検証
 ```
 
-- 日本: TOPIX-17業種ETF 1617〜1633（比較 1306）、米国: SPDR 11業種ETF（比較 SPY）
+- 日本: NEXT FUNDS TOPIX-17業種ETF 1617〜1633（比較 1306）＝野村アセット公式の分配金再投資基準価額
+- 米国: SPDR 11業種ETF（比較 SPY）＝State Street公式のNAV＋分配金履歴から分配金込み指数を計算（Tiingo調整後終値と差0.25%未満で一致を確認）
+- 検証結果（コスト込み）: 日本 上位3 年率+7.8% vs TOPIX +11.9%（2009〜）、米国 +10.5% vs SPY +10.5%（2005〜）
 - 既存の「💸 どの業種に向かってる？」カードの直後に入る。`<!--secmom-xx-->` で囲むので、再実行すると置き換わる
 - サイトの自動更新処理の最後に1行足す想定（月1回でも毎日でも同じ結果。確定した月末だけを使う）
