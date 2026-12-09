@@ -241,3 +241,45 @@ def test_sector_backtest_holds_top_only():
     bt = sm.backtest(_sector_px(), top=2)
     assert len(bt) > 0
     assert all(p.split(",")[0] == "XLK" for p in bt.picks)
+
+
+# ---- dashboard sector card
+from dashboard import sector_card as sc
+
+
+def _synthetic_daily(syms, days=800, seed=0):
+    rng = np.random.default_rng(seed)
+    idx = pd.bdate_range("2024-01-01", periods=days)
+    drift = np.linspace(-0.0005, 0.001, len(syms))
+    return pd.DataFrame({s: 100 * np.exp(np.cumsum(drift[i] + 0.01 * rng.standard_normal(days)))
+                         for i, s in enumerate(syms)}, index=idx)
+
+
+def test_sector_card_excludes_current_month_and_ranks():
+    reg = sc.REGIONS["us"]
+    d = _synthetic_daily(list(reg.sectors) + [reg.bench])
+    today = (d.index[-1] - pd.Timedelta(days=5)).date()  # 当月途中
+    pm = sc.month_end(d[d.index <= pd.Timestamp(today)], today)
+    assert pm.index[-1].to_period("M") < pd.Timestamp(today).to_period("M")
+    asof, df, bm = sc.rank(pm, reg)
+    assert list(df["rank"]) == list(range(1, len(df) + 1))
+    assert df["m121"].is_monotonic_decreasing
+    exp = pm.iloc[-2] / pm.iloc[-13] - 1
+    assert df["m121"].iloc[0] == pytest.approx(exp[reg.sectors.keys()].max())
+    assert df["top"].sum() == 3
+
+
+def test_sector_card_inject_is_idempotent():
+    page = ("<main><section class='card wide sc' data-card='1'>JP</section><section>x</section>"
+            "<section class='card wide sc' data-card='2'>US</section></main>")
+    out = page
+    for _ in range(2):
+        for k, reg in sc.REGIONS.items():
+            d = _synthetic_daily(list(reg.sectors) + [reg.bench], seed=1)
+            out = sc.inject(out, reg, sc.build(d, reg, today=dt.date(2026, 12, 9)))
+    assert out.count("<!--secmom-jp-->") == 1 and out.count("<!--secmom-us-->") == 1
+    assert out.index("data-card='1'") < out.index("secmom-jp") < out.index("data-card='2'")
+    assert out.index("data-card='2'") < out.index("secmom-us")
+
+
+import datetime as dt  # noqa: E402

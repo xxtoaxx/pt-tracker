@@ -88,3 +88,16 @@ python -m bot.sector_mom --backtest         # ETFでの実績（1999年〜）
 - 根拠: 100年データ検証（`bot/beat_bh.py`）で、業種の粒度・上位数を変えた9通り全てが
   1928年以降の4期間すべてでガチホを上回った（2000年以降の上乗せ 年+2〜4%pt）
 - 注意: 新NISAでは入れ替えのたびに非課税枠を消費。課税口座では売却益に約20%課税
+
+## ダッシュボード用カード（過去1年で強い業種：日本・米国）
+
+`dashboard/sector_card.py` は「市場の温度ダッシュボード」の index.html に、業種モメンタム（12-1）の上位3業種カードを差し込む。
+
+```bash
+pip install yfinance pandas
+python -m dashboard.sector_card --index /path/to/mkt-f0d094b300/index.html
+```
+
+- 日本: TOPIX-17業種ETF 1617〜1633（比較 1306）、米国: SPDR 11業種ETF（比較 SPY）
+- 既存の「💸 どの業種に向かってる？」カードの直後に入る。`<!--secmom-xx-->` で囲むので、再実行すると置き換わる
+- サイトの自動更新処理の最後に1行足す想定（月1回でも毎日でも同じ結果。確定した月末だけを使う）
