@@ -4,8 +4,9 @@
     AUTHOR = "gemini"            # "claude" / "gemini" / "human"
     NAME = "短い名前"
     TIMEFRAME = "1day"           # "1day" または "4hour"
-    def signal(df: pd.DataFrame) -> pd.Series:
+    def signal(df: pd.DataFrame, market: pd.DataFrame | None = None) -> pd.Series:
         # df: open/high/low/close/volume（確定足のみ、UTC）
+        # market（任意）: 同じ足に揃えた BTC/JPY の確定足（同じ時点までしか渡されない）
         # 戻り値: 各足の確定直後に持つポジション比率 0.0〜1.0（現物ロングのみ）
         ...
 
@@ -59,13 +60,26 @@ def load_strategy(path: str):
     return mod, hashlib.sha256(code).hexdigest()[:12]
 
 
-def lookahead_check(fn, df: pd.DataFrame, n_cuts: int = 8) -> bool:
+def _wants_market(fn) -> bool:
+    import inspect
+    return "market" in inspect.signature(fn).parameters
+
+
+def call(fn, df: pd.DataFrame, btc: pd.DataFrame) -> pd.Series:
+    """戦略を呼ぶ。market 引数があれば、df と同じ足・同じ時点までの BTC を渡す。"""
+    if _wants_market(fn):
+        m = btc.reindex(df.index, method="ffill")
+        return fn(df, market=m)
+    return fn(df)
+
+
+def lookahead_check(fn, df: pd.DataFrame, btc: pd.DataFrame, n_cuts: int = 8) -> bool:
     """途中で切ったデータで計算した最後の値が、全データで計算した同じ足の値と一致するか。"""
-    full = fn(df).reindex(df.index).fillna(0).clip(0, 1)
+    full = call(fn, df, btc).reindex(df.index).fillna(0).clip(0, 1)
     rng = np.random.default_rng(0)
     lo = max(300, len(df) // 4)
     for cut in rng.integers(lo, len(df) - 1, n_cuts):
-        part = fn(df.iloc[:cut]).reindex(df.index[:cut]).fillna(0).clip(0, 1)
+        part = call(fn, df.iloc[:cut], btc[btc.index <= df.index[cut - 1]]).reindex(df.index[:cut]).fillna(0).clip(0, 1)
         if not np.isclose(part.iloc[-1], full.iloc[cut - 1], atol=1e-9):
             return False
     return True
@@ -73,17 +87,19 @@ def lookahead_check(fn, df: pd.DataFrame, n_cuts: int = 8) -> bool:
 
 def score(mod, final: bool) -> list[dict]:
     rows = []
+    btc_all = bd.load("btc_jpy", mod.TIMEFRAME)
     for pair in PAIRS:
         df = bd.load(pair, mod.TIMEFRAME)
         dev = df[df.index <= DEV_END]
-        ok = lookahead_check(mod.signal, dev)
+        btc_dev = btc_all[btc_all.index <= DEV_END]
+        ok = lookahead_check(mod.signal, dev, btc_dev)
         if final:
             # 最終テスト: 開発期間のデータも渡す（指標の助走用）が、採点は2026年以降だけ
-            pos = mod.signal(df).reindex(df.index).fillna(0).clip(0, 1)
+            pos = call(mod.signal, df, btc_all).reindex(df.index).fillna(0).clip(0, 1)
             res = bt.run(df, pos, FEE, SLIP)
             mask = df.index > DEV_END
         else:
-            pos = mod.signal(dev).reindex(dev.index).fillna(0).clip(0, 1)
+            pos = call(mod.signal, dev, btc_dev).reindex(dev.index).fillna(0).clip(0, 1)
             res = bt.run(dev, pos, FEE, SLIP)
             mask = slice(None)
         r = res.returns[mask]
@@ -108,11 +124,18 @@ def score(mod, final: bool) -> list[dict]:
     return rows
 
 
+EXTRA = LAB / "extra_trials.csv"  # 採点機の外で行った探索の変種数（正直に申告する）
+
+
 def n_trials(author: str) -> int:
-    if not TRIALS.exists():
-        return 0
-    t = pd.read_csv(TRIALS)
-    return int(t.loc[t["author"] == author, "hash"].nunique())
+    n = 0
+    if TRIALS.exists():
+        t = pd.read_csv(TRIALS)
+        n += int(t.loc[t["author"] == author, "hash"].nunique())
+    if EXTRA.exists():
+        e = pd.read_csv(EXTRA)
+        n += int(e.loc[e["author"] == author, "count"].sum())
+    return n
 
 
 def verdict(rows: list[dict], trials: int) -> tuple[bool, str]:
