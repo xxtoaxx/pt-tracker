@@ -10,3 +10,4 @@ claude,5,premarket selection (gap/ATR, prior-day volume, SPY same-direction); no
 claude,2,30-min window capture (ex-post) and persistence
 claude,3,news/earnings-proxy gap days: opening drive, doten, gap continuation
 claude,2,first 5-min relative volume (rvol>=2,>=4) opening-drive with stop
+claude,3,US prior-day sector -> JP TOPIX-17 sector (same-day, next-day, long-short)
