@@ -1,7 +1,7 @@
 #!/bin/bash
 # 回数上限に達したら1時間待って続きから（キャッシュ済みは再取得しない）
 cd "$(dirname "$0")/.."
-for s in $(cat lab/sip_universe.txt); do
+for s in $(cat lab/sip_order.txt); do
   while true; do
     out=$(python -m lab.intraday_data "$s" 2>&1 | tail -1)
     echo "$(date -u +%H:%M) $out"

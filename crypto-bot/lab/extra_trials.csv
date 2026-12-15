@@ -14,3 +14,4 @@ claude,3,"US prior-day sector -> JP TOPIX-17 sector (same-day, next-day, long-sh
 claude,6,"research3 pre-registered H1-H6 (TOM, Halloween, pre-holiday, intraday momentum, multi-asset TSMOM, BTC time-of-day)"
 claude,1,BTC 20-24UTC slot maker-limit execution simulation (Tiingo BTC/USD 1h)
 claude,1,momentum top decile (FF 10 prior 12-2 daily) vs market by era + MTUM ETF
+claude,2,index insurance R1 10m SMA / R2 12m TSMOM (US 1926-2025, JP, SPY) + 2026 SPY check
