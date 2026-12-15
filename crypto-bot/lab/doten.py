@@ -32,15 +32,14 @@ def bars(base: pd.DataFrame, rule: str) -> pd.DataFrame:
 def simulate(base: pd.DataFrame, rule: str, cost: float, allow_short: bool, bpy: float) -> dict:
     """base（細かい足）を順に歩き、rule の足の前足高値・安値で売買する。"""
     big = bars(base, rule)
-    grp = base.resample(rule, label="left", closed="left").ngroup().to_numpy()
+    grp = big.index.searchsorted(base.index, side="right") - 1   # 各細かい足が属する大きい足の番号
     o, h, l, c = (base[k].to_numpy(float) for k in ("open", "high", "low", "close"))
     bh, bl = big["high"].to_numpy(), big["low"].to_numpy()
-    gid = {g: i for i, g in enumerate(sorted(set(grp)))}
     pos, eq, eqs, fills = 0, 1.0, np.empty(len(base)), 0
     last_px = o[0]
     for j in range(len(base)):
-        b = gid[grp[j]]
-        if b == 0:
+        b = grp[j]
+        if b <= 0:
             eqs[j] = eq
             last_px = c[j]
             continue
@@ -63,12 +62,12 @@ def simulate(base: pd.DataFrame, rule: str, cost: float, allow_short: bool, bpy:
             else:
                 fill = o[j] if (k == 0 and o[j] < pl) else pl
                 new = -1 if allow_short else 0
+            eq *= 1 + pos * (fill / px_now - 1)       # 約定価格までの損益を必ず計上
+            px_now = fill
             if new != pos:
-                eq *= 1 + pos * (fill / px_now - 1)
                 eq *= 1 - cost * abs(new - pos)
                 fills += abs(new - pos)
                 pos = new
-            px_now = fill
         eq *= 1 + pos * (c[j] / px_now - 1)
         last_px = c[j]
         eqs[j] = eq
