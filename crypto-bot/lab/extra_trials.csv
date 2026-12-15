@@ -3,3 +3,4 @@ claude,18,lab/research.py 事前登録の5ファミリー18変種（開発期間
 claude,6,lab/research2.py BTC地合いフィルター2変種＋銘柄乗り換え4変種
 claude,4,lab/mtf_prior_bar.py 上位足一致×前足ベース（仮想通貨2設定・株2設定）
 claude,6,BTC/USD 2012-2026 前足ブレイク（年・四半期・月 × 逆指値/終値確定）
+claude,7,lab/intraday_filters.py 5分足ドテン×7フィルター（米国株 SPY/QQQ/NVDA 2023-2025）

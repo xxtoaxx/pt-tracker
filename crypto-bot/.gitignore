@@ -7,3 +7,4 @@ reports/equity_*.csv
 data/stocks/
 data/ff/
 data/official/
+data/intraday/
