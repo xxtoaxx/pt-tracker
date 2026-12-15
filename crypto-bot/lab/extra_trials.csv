@@ -9,3 +9,4 @@ claude,8,intraday filters OOS on TSLA/AMD/PLTR/MSTR/COIN + next-open fill check
 claude,5,premarket selection (gap/ATR, prior-day volume, SPY same-direction); note V5/V6 used same-day 9:30-10:00 volume = lookahead
 claude,2,30-min window capture (ex-post) and persistence
 claude,3,news/earnings-proxy gap days: opening drive, doten, gap continuation
+claude,2,first 5-min relative volume (rvol>=2,>=4) opening-drive with stop
