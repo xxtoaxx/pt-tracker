@@ -96,7 +96,7 @@ def main() -> None:
              ("4hour", "MS", "月足", "2017-06-01")]
     for pair in ("btc_jpy", "eth_jpy", "xrp_jpy"):
         for base_tf, rule, label, start in plans:
-            base = bd.load(pair, base_tf)[["open", "high", "low", "close"]].astype(float)
+            base = bd.load(pair, base_tf, start="2024-12-01" if base_tf == "15min" else "2017-06-01")[["open", "high", "low", "close"]].astype(float)
             base = base[(base.index >= pd.Timestamp(start, tz="UTC")) & (base.index <= END)]
             rows.append({"pair": pair[:3], "足": label, "rule": "B&H", **bh(base)})
             for cost in (0.0015, 0.0):
