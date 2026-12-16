@@ -20,3 +20,4 @@ claude,6,"lab/winners.py: H1 RSI2 / H2 BNF乖離 / H3 新高値 × ETF・個別�
 claude,9,"lab/research4.py: P1パニック逆張り, P2 TSMOM(L/S, ロングのみ, 対照), P3ドンチャン, P4夜間(3), P5ボラ管理, P6リスクパリティ(2)"
 claude,18,"lab/overnight.py: 夜間効果 18 ETF。QQQ夜間を2026最終検証(overnight_final.py): 平均+5.7bp, 往復1bp累計+10.1% vs B&H +6.9% → 方向一致で合格"
 claude,6,"lab/jp_overnight.py: 日本ETF 6本 夜間効果 (J-Quants 2024-09〜2026-09)"
+claude,13,"Japan overnight: X1-X5(9) + top20実用版 + N/流動性感度(8→代表4)。前日S高張り付き除外で X2 t3.6→1.5, top20 36bp→6.8bp: アーティファクト"

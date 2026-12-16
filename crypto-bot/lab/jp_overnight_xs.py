@@ -3,7 +3,7 @@ import numpy as np, pandas as pd
 from pathlib import Path
 D = Path(__file__).resolve().parent.parent / "data" / "jq" / "all"
 fs = sorted(D.glob("*.csv"))
-df = pd.concat((pd.read_csv(f, usecols=["Date", "Code", "AdjO", "AdjC", "C", "Va", "MktCap"], dtype={"Code": str}) for f in fs))
+df = pd.concat((pd.read_csv(f, usecols=["Date", "Code", "AdjO", "AdjC", "C", "H", "UL", "Va", "MktCap"], dtype={"Code": str}) for f in fs))
 df["Date"] = pd.to_datetime(df.Date)
 c4 = df.Code.str[:4]
 num = pd.to_numeric(c4, errors="coerce")
@@ -13,10 +13,13 @@ C = df.pivot(index="Date", columns="Code", values="AdjC")
 P = df.pivot(index="Date", columns="Code", values="C")
 VA = df.pivot(index="Date", columns="Code", values="Va")
 MC = df.pivot(index="Date", columns="Code", values="MktCap")
+H = df.pivot(index="Date", columns="Code", values="H")
+UL = df.pivot(index="Date", columns="Code", values="UL")
+stuck = ((UL == 1) & (P >= H)).shift(1).fillna(False).astype(bool)  # 前日ストップ高張り付き引け=引成で買えない
 on = O / C.shift(1) - 1            # 日付tの夜間 = t-1引け→t寄り
 idr = C / O - 1
 elig = ((VA.rolling(20).mean() >= 1e8) & (P >= 100)).shift(1)   # 前日時点で判定
-on = on.where(elig & (on.abs() < 0.5))
+on = on.where(elig & (on.abs() < 0.5) & ~stuck)
 idx = on.index
 exm = idx.month.isin([3, 6, 9, 12]) & (idx.day >= 26)
 on = on[~exm]
