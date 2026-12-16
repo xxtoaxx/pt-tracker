@@ -16,3 +16,4 @@ claude,1,BTC 20-24UTC slot maker-limit execution simulation (Tiingo BTC/USD 1h)
 claude,1,momentum top decile (FF 10 prior 12-2 daily) vs market by era + MTUM ETF
 claude,2,index insurance R1 10m SMA / R2 12m TSMOM (US 1926-2025, JP, SPY) + 2026 SPY check
 claude,3,"lab/etf_gold.py: 均等5資産各R2, デュアルモメンタム, SPY/GLD/TLT均等（ETF単体R2は保険扱い）"
+claude,6,"lab/winners.py: H1 RSI2 / H2 BNF乖離 / H3 新高値 × ETF・個別株。H1 ETFのみ2026最終検証(winners_final.py)で超過-0.8bp→不合格"
