@@ -22,3 +22,4 @@ claude,18,"lab/overnight.py: 夜間効果 18 ETF。QQQ夜間を2026最終検証(
 claude,6,"lab/jp_overnight.py: 日本ETF 6本 夜間効果 (J-Quants 2024-09〜2026-09)"
 claude,13,"Japan overnight: X1-X5(9) + top20実用版 + N/流動性感度(8→代表4)。前日S高張り付き除外で X2 t3.6→1.5, top20 36bp→6.8bp: アーティファクト"
 claude,3,"lab/gotobi.py: 五十日仲値 G1-G3 (USDJPY 2005-2025)。G1 t2.58 全期間, 2020-25 t1.25 → 不合格、2026未使用"
+claude,4,"lab/gotobi_late.py: 五十日 9:30/9:45/9:50/9:54→9:55。直前ほどコスト負け、2020-25は全て非有意"
