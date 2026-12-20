@@ -28,3 +28,4 @@ claude,0,"lab/jp_overnight_ops.py: TOPIX夜間の実運用シミュ（新規仮�
 claude,1,"lab/kairi_bt.py: 乖離リバウンド(kairi.html のルール) TOPIX500 2024-09〜2026-09: +49.0% vs TOPIX +54.6%, 勝率72.6%, 226回"
 claude,8,"lab/intraday_jp.py: D1-D5 日本株日中。D3(前日S高張り付き→翌日日中) -205bp t-7.1"
 claude,10,"lab/stophigh_next.py: D3深掘り(貸借/代金/ギャップ別)。貸借&ギャップ≥10%: +2.05% t4.65 → stophigh_oos_plan.md で検証外確認待ち"
+claude,2,"lab/noise_area.py: Zarattini2024 日中モメンタム(SPY/QQQ 5分 2023-2025) SPY SR-0.01, QQQ 0.37 → 再現せず"
