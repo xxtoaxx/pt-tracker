@@ -26,3 +26,5 @@ claude,4,"lab/gotobi_late.py: 五十日 9:30/9:45/9:50/9:54→9:55。直前ほ�
 claude,6,"lab/gotobi_after.py: 五十日 9:55売り→6出口。15:00版 開発t4.09 → 2026最終 -7.47銭 t-1.93 不合格"
 claude,0,"lab/jp_overnight_ops.py: TOPIX夜間の実運用シミュ（新規仮説なし）"
 claude,1,"lab/kairi_bt.py: 乖離リバウンド(kairi.html のルール) TOPIX500 2024-09〜2026-09: +49.0% vs TOPIX +54.6%, 勝率72.6%, 226回"
+claude,8,"lab/intraday_jp.py: D1-D5 日本株日中。D3(前日S高張り付き→翌日日中) -205bp t-7.1"
+claude,10,"lab/stophigh_next.py: D3深掘り(貸借/代金/ギャップ別)。貸借&ギャップ≥10%: +2.05% t4.65 → stophigh_oos_plan.md で検証外確認待ち"
