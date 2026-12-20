@@ -140,6 +140,9 @@ footer{{font-size:.75rem;color:var(--dim);text-align:center}}
 <h2>わかったこと</h2>
 <ol class="lessons">{lessons}</ol>
 
+<h2>関連ページ</h2>
+<div class="card method"><p><a style="color:#7cc4ff" href="kairi_bt.html"><b>乖離リバウンドの過去の成績 →</b></a> 2年で +49%（TOPIX +55%）、勝率73%。暴落の後に稼ぐ型。</p></div>
+
 <h2>検証ルール</h2>
 <div class="card method">
 <p><b>開発期間</b> 〜2025年12月。<b>最終検証</b> 2026年データで1回だけ（結果を見てからのやり直し禁止）。</p>
