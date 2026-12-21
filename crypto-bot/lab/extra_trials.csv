@@ -33,3 +33,4 @@ claude,3,"hl_rules: R1 random+exit(0), R2 0x9e8b pullback(dev t1.36 fail), R3 do
 claude,9,hl_rules R3 param grid N60/120/240 x trail1.5/2/3 all t>=3
 claude,30,"bo_study: breakout+ATR trail across US stocks/ETF 1993-, bitbank daily alts, USDJPY 2005- daily/4h, L/S, 2 timeframes, 3 regime filters, random-entry controls"
 claude,15,"hlx: C1 xs-mom fail, C2 xs-rev fail, C3/C4 funding xs fail, C5 alt breakout rel+ abs0, C6/C6b BTC hour fail, C7 alt BO+BTC regime fail, C8/C8b new-listing short fail(tails), C9 BTC-alt spread fail, C10 majors 4h BO t1.42, C11 funding carry BTC 2026 +5.5%/yr"
+claude,9,"hlw: W1 persistence (ROI rho .29 pass, $PnL fail), W2 copy winners fail, W2b fade losers fail, X1/X2 HIP-3 weekend/overnight fade fail, X4 limit-entry breakout x3 variants (robust, no big gain)"
